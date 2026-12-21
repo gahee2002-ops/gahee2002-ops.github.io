@@ -111,8 +111,11 @@ button:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
   flex: none; display: inline-flex; align-items: center; gap: 5px;
   min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-pill);
   background: var(--card); color: var(--text); font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  text-decoration: none; cursor: pointer;
 }
 .beta-pill .glyph { width: 16px; height: 16px; }
+.beta-pill:hover { border-color: var(--faint); }
+.beta-btn:focus-visible, .beta-pill:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
 .view-wrap {
   width: 100%; max-width: 840px; margin: 0 auto;
   padding: 16px max(14px, env(safe-area-inset-right)) calc(98px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
@@ -173,6 +176,7 @@ button:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
 .beta-btn {
   display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 12px;
   border: 1px solid var(--line); border-radius: 16px; background: var(--fill); text-align: left;
+  color: var(--text); text-decoration: none; cursor: pointer;
 }
 .beta-btn .glyph { width: 20px; height: 20px; margin-top: 1px; }
 .beta-txt { min-width: 0; }
@@ -462,8 +466,9 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
 .beta-note .glyph { width: 20px; height: 20px; color: var(--amber); margin-top: 1px; }
 .beta-note p { font-size: 13.5px; line-height: 1.55; }
 .beta-note strong { font-weight: 800; }
-.beta-link { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; border-radius: var(--r-in); background: var(--fill); }
+.beta-link { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 14px; border-radius: var(--r-in); background: var(--fill); }
 .beta-url { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.beta-link .btn { width: 100%; text-decoration: none; }
 
 /* invoice sheet */
 .doc { display: flex; flex-direction: column; gap: 16px; -webkit-user-select: text; user-select: text; }
@@ -528,10 +533,10 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     </div>
     <nav class="nav" id="sideNav" aria-label="주요 메뉴"></nav>
     <div class="side-foot">
-      <button type="button" class="beta-btn" data-beta aria-label="정식 출시 · 무료 베타 알림">
+      <a class="beta-btn" data-beta href="https://forms.gle/JEk9L8Lfe3fG5s7G9" target="_blank" rel="noopener noreferrer" aria-label="정식 출시 · 무료 베타 알림, 구글폼 사전신청 새 창으로 열기">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-bell"></use></svg>
         <span class="beta-txt"><strong>정식 출시 · 무료 베타 알림</strong><span class="sub">사전신청이 열리면 가장 먼저 알려드려요</span></span>
-      </button>
+      </a>
       <p class="side-note">예시 웹앱 · 이 기기에만 저장돼요</p>
     </div>
   </aside>
@@ -539,9 +544,9 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
   <div class="main">
     <header class="mobile-top">
       <div class="m-brand"><span class="side-logo sm" aria-hidden="true">S</span><span><strong>SoloDesk</strong><span class="dot">·</span><span class="ko">솔로데스크</span></span></div>
-      <button type="button" class="beta-pill" data-beta aria-label="정식 출시 · 무료 베타 알림">
+      <a class="beta-pill" data-beta href="https://forms.gle/JEk9L8Lfe3fG5s7G9" target="_blank" rel="noopener noreferrer" aria-label="정식 출시 · 무료 베타 알림, 구글폼 사전신청 새 창으로 열기">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-bell"></use></svg>무료 베타 알림
-      </button>
+      </a>
     </header>
 
     <div class="view-wrap" id="viewRoot"></div>
@@ -575,8 +580,8 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
 (function () {
   'use strict';
 
-  /* 정식 출시 사전신청 폼 URL — 폼이 준비되면 이 한 줄만 채우면 됩니다. 비어 있으면 안내 시트만 보여줘요. */
-  var BETA_FORM_URL = '';
+  /* 정식 출시 사전신청 폼 URL — 베타 알림 버튼(<a>)이 이 주소로 새 탭에서 바로 열려요. 비어 있으면 안내 시트만 보여줘요. */
+  var BETA_FORM_URL = 'https://forms.gle/JEk9L8Lfe3fG5s7G9';
 
   var K = {
     seed: 'sd2.seed',
@@ -2118,6 +2123,7 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     var formBox;
     if (BETA_FORM_URL) {
       formBox = '<div class="beta-link"><div class="doc-k">사전신청 폼</div><div class="beta-url" id="betaUrl">' + esc(BETA_FORM_URL) + '</div>'
+        + '<a class="btn key full" href="' + esc(BETA_FORM_URL) + '" target="_blank" rel="noopener noreferrer"><svg class="glyph" aria-hidden="true"><use href="#glyph-bell"></use></svg>구글폼으로 사전신청하기</a>'
         + '<button type="button" class="btn" id="btnCopyBetaUrl"><svg class="glyph" aria-hidden="true"><use href="#glyph-copy"></use></svg>링크 복사</button></div>';
     } else {
       formBox = '<div class="beta-note"><svg class="glyph" aria-hidden="true"><use href="#glyph-bell"></use></svg>'
@@ -2192,7 +2198,11 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     var nav = t.closest('[data-view]');
     if (nav) { setView(nav.getAttribute('data-view')); return; }
     var beta = t.closest('[data-beta]');
-    if (beta) { openBeta(); return; }
+    if (beta) {
+      // 폼 링크가 연결된 <a> 버튼은 브라우저가 새 탭에서 바로 열도록 그대로 둬요.
+      if (beta.tagName === 'A' && beta.getAttribute('href')) return;
+      openBeta(); return;
+    }
     var cp = t.closest('#sheetBody [data-copy]');
     if (cp) { handleCopyAttr(cp); return; }
     var db = t.closest('#sheetBody [data-doc]');
