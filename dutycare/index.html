@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>듀티케어 · 예시 웹앱 (실제 작동)</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+
+    --red: #D92D20;
+    --amber: #B45309;
+    --green: #067647;
+    --sat: #2563EB;
+    --ok-bg: #E7F6EC;   --ok-fg: #067647;
+    --warn-bg: #FDF1DF; --warn-fg: #9A4A05;
+    --bad-bg: #FDECEA;  --bad-fg: #B42318;
+
+    --s0-bg: #E4EEFC; --s0-fg: #17436F;
+    --s1-bg: #F2E8FA; --s1-fg: #5B2D86;
+    --s2-bg: #26324E; --s2-fg: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114; --card: #1B1D22; --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7; --quiet: #B6BAC4; --faint: #7E8490;
+      --key: #F4F5F7; --on-key: #111214;
+
+      --red: #FF6B5E; --amber: #F0B35A; --green: #4ADE80; --sat: #84A9FF;
+      --ok-bg: rgb(74 222 128 / .15);  --ok-fg: #7BEBA3;
+      --warn-bg: rgb(240 179 90 / .17); --warn-fg: #F5C27A;
+      --bad-bg: rgb(255 107 94 / .17); --bad-fg: #FF9C93;
+
+      --s0-bg: #1C3350; --s0-fg: #C4DBFF;
+      --s1-bg: #33254A; --s1-fg: #E0CCFF;
+      --s2-bg: #5C7BE0; --s2-fg: #FFFFFF;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; padding: 0; }
+  h1, h2, p { margin: 0; }
+  [hidden] { display: none !important; }
+  .glyph { width: 20px; height: 20px; flex: none; display: inline-block; vertical-align: middle; }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 16px calc(44px + env(safe-area-inset-bottom));
+  }
+
+  /* header */
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .top h1 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  .sub { margin-top: 4px; font-size: 13px; color: var(--quiet); }
+  .top-tag {
+    flex: none; margin-top: 3px; padding: 6px 10px; border-radius: 999px;
+    background: var(--card); color: var(--quiet); font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+
+  /* columns */
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  @media (min-width: 960px) {
+    .cols { grid-template-columns: minmax(0, 370px) minmax(0, 1fr); align-items: start; }
+  }
+
+  .card { background: var(--card); border-radius: 20px; padding: 16px; min-width: 0; }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .card h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+  .cap { font-size: 12.5px; color: var(--quiet); }
+
+  /* setup */
+  .presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .chip {
+    height: 44px; border-radius: 999px; background: var(--fill); color: var(--text);
+    font-size: 14px; font-weight: 600; padding: 0 10px; white-space: nowrap;
+    transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip.on { background: var(--key); color: var(--on-key); }
+  .preset-desc { margin-top: 8px; font-size: 13px; color: var(--quiet); min-height: 18px; }
+
+  .period-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; min-height: 50px; }
+  .lbl { font-size: 14px; font-weight: 600; }
+  .seg { display: inline-flex; background: var(--fill); border-radius: 999px; padding: 3px; }
+  .seg button {
+    height: 44px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+    color: var(--quiet); white-space: nowrap; transition: background-color .15s ease-out, color .15s ease-out, transform .12s ease-out;
+  }
+  .seg button:active { transform: scale(.97); }
+  .seg button.on { background: var(--key); color: var(--on-key); }
+
+  .needs { margin-top: 6px; }
+  .need-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 50px; }
+  .need-lbl { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; min-width: 0; }
+  .need-lbl b { font-weight: 600; }
+  .need-lbl em { font-style: normal; font-size: 12.5px; color: var(--quiet); }
+  .sw {
+    flex: none; width: 22px; height: 22px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
+    font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: 0;
+  }
+  .sw.t0 { background: var(--s0-bg); color: var(--s0-fg); }
+  .sw.t1 { background: var(--s1-bg); color: var(--s1-fg); }
+  .sw.t2 { background: var(--s2-bg); color: var(--s2-fg); }
+  .sw.off { background: var(--fill); color: var(--quiet); font-size: 9.5px; }
+  .stepper { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+  .step {
+    width: 44px; height: 44px; border-radius: 12px; background: var(--fill); color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: transform .12s ease-out, opacity .15s ease-out;
+  }
+  .step:active { transform: scale(.94); }
+  .step:disabled { opacity: .35; }
+  .step-num { width: 26px; text-align: center; font-size: 16px; font-weight: 700; }
+
+  .primary {
+    width: 100%; height: 52px; border-radius: 12px; background: var(--key); color: var(--on-key);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 16px; font-weight: 700; margin-top: 10px;
+    transition: transform .12s ease-out;
+  }
+  .primary:active { transform: scale(.97); }
+  .gen-hint { margin-top: 8px; text-align: center; }
+
+  /* staff */
+  #staffList { display: flex; flex-direction: column; gap: 8px; }
+  .emp { background: var(--fill); border-radius: 12px; padding: 6px 12px 8px; }
+  .emp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .emp-who { display: flex; align-items: baseline; gap: 6px; min-width: 0; flex-wrap: wrap; }
+  .emp-name { font-size: 15px; font-weight: 700; }
+  .emp-role { font-size: 12.5px; color: var(--quiet); }
+  .pill-toggle {
+    flex: none; height: 44px; padding: 0 12px; border-radius: 999px;
+    background: var(--card); color: var(--quiet); font-size: 12.5px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;
+  }
+  .pill-toggle::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .pill-toggle.on { background: var(--key); color: var(--on-key); }
+  .pill-toggle.on::before { background: var(--on-key); }
+  .pill-toggle:active { transform: scale(.97); }
+  .pref-btn {
+    width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 13px; color: var(--quiet); text-align: left; padding: 0 2px;
+    transition: transform .12s ease-out;
+  }
+  .pref-btn:active { transform: scale(.98); }
+  .pref-btn .glyph { width: 18px; height: 18px; color: var(--quiet); }
+
+  .pref-panel { padding-top: 2px; }
+  .daychips { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 5px; }
+  .daychip {
+    height: 46px; border-radius: 12px; background: var(--card); color: var(--text);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1.1; font-size: 13.5px; font-weight: 600;
+    transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;
+  }
+  .daychip b { font-weight: 700; }
+  .daychip i { font-style: normal; font-size: 10.5px; font-weight: 500; color: var(--quiet); }
+  .daychip.we i { color: var(--red); }
+  .daychip:active { transform: scale(.94); }
+  .daychip.on { background: var(--key); color: var(--on-key); }
+  .daychip.on i { color: var(--on-key); opacity: .8; }
+  .pref-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .danger-btn {
+    height: 44px; padding: 0 12px; border-radius: 12px; background: var(--card); color: var(--bad-fg);
+    font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;
+    transition: transform .12s ease-out;
+  }
+  .danger-btn .glyph { width: 18px; height: 18px; }
+  .danger-btn:active { transform: scale(.97); }
+
+  .addform { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr) auto; gap: 6px; margin-top: 10px; }
+  .field {
+    height: 44px; min-width: 0; background: var(--fill); border: none; border-radius: 12px;
+    padding: 0 12px; font-size: 14px; color: var(--text); appearance: none; -webkit-appearance: none;
+  }
+  .field::placeholder { color: var(--faint); }
+  .field:focus { outline: none; box-shadow: 0 0 0 2px var(--key); }
+  .btn-add {
+    height: 44px; padding: 0 12px; border-radius: 12px; background: var(--key); color: var(--on-key);
+    font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+    transition: transform .12s ease-out;
+  }
+  .btn-add .glyph { width: 18px; height: 18px; }
+  .btn-add:active { transform: scale(.96); }
+
+  /* schedule */
+  .empty {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    padding: 28px 14px; background: var(--fill); border-radius: 12px; color: var(--quiet); font-size: 13.5px;
+  }
+  .empty .glyph { width: 26px; height: 26px; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 10px; }
+  .lg { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text); font-weight: 500; }
+  .lg em { font-style: normal; color: var(--quiet); font-weight: 400; }
+
+  .status { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tagpill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  }
+  .tagpill .glyph { width: 16px; height: 16px; }
+  .tagpill.ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .tagpill.warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .tagpill.bad { background: var(--bad-bg); color: var(--bad-fg); }
+
+  .issues { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .issues.scroll { max-height: 170px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+  .issue { display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px; border-radius: 12px; font-size: 13px; font-weight: 500; }
+  .issue .glyph { width: 18px; height: 18px; margin-top: 1px; }
+  .issue.bad { background: var(--bad-bg); color: var(--bad-fg); }
+  .issue.warn { background: var(--warn-bg); color: var(--warn-fg); }
+
+  .grid-scroll {
+    overflow: auto; max-height: min(72vh, 640px); min-width: 0; border-radius: 12px;
+    background: var(--card); overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  }
+  table.sched { border-collapse: separate; border-spacing: 0; margin: 0; }
+  .sched th, .sched td { padding: 0; }
+  .sched td { padding: 2px; background: var(--card); }
+  .sched thead th.dhead {
+    position: sticky; top: 0; z-index: 3; background: var(--card);
+    min-width: 48px; width: 48px; height: 48px; text-align: center; vertical-align: bottom;
+    padding: 0 2px 4px;
+  }
+  .dhead .dd { display: block; font-size: 14px; font-weight: 700; line-height: 1.2; }
+  .dhead .dw { display: inline-block; font-size: 11.5px; font-weight: 500; color: var(--quiet); line-height: 1.25; }
+  .dhead.sun .dd, .dhead.sun .dw { color: var(--red); }
+  .dhead.sat .dw { color: var(--sat); }
+  .dhead .warn-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); margin-left: 2px; vertical-align: middle; }
+
+  .sched th.namecol {
+    position: sticky; left: 0; z-index: 2; background: var(--card); text-align: left;
+    width: 86px; min-width: 86px; max-width: 86px; padding: 0 6px 0 2px; vertical-align: middle;
+  }
+  .sched thead th.namecol { z-index: 4; height: 48px; font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .sched tbody th.namecol .nm { display: block; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sched tbody th.namecol .rl { display: block; font-size: 11px; font-weight: 500; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .cell {
+    position: relative; width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; letter-spacing: 0; user-select: none; -webkit-user-select: none;
+    transition: transform .12s ease-out;
+  }
+  .cell:active { transform: scale(.93); }
+  .cell.t0 { background: var(--s0-bg); color: var(--s0-fg); }
+  .cell.t1 { background: var(--s1-bg); color: var(--s1-fg); }
+  .cell.t2 { background: var(--s2-bg); color: var(--s2-fg); }
+  .cell.off { background: var(--fill); color: var(--quiet); font-size: 11.5px; letter-spacing: .02em; }
+  .cell.two { font-size: 12px; }
+  .cell.bad { box-shadow: inset 0 0 0 2px var(--red); }
+  .cell:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  .badge {
+    position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 999px; background: var(--red); color: #FFFFFF; font-size: 10.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; line-height: 1; pointer-events: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    .badge { color: #1A0B09; }
+  }
+  .grid-hint { margin-top: 8px; }
+
+  /* stats */
+  .stat-wrap { min-width: 0; overflow-x: auto; }
+  table.stats { width: 100%; border-collapse: collapse; }
+  .stats thead th { font-size: 12px; font-weight: 600; color: var(--quiet); text-align: right; padding: 0 0 4px 8px; white-space: nowrap; }
+  .stats thead th:first-child { text-align: left; padding-left: 0; }
+  .stats tbody th, .stats tbody td { height: 46px; vertical-align: middle; padding: 4px 0 4px 8px; }
+  .stats tbody th { text-align: left; padding-left: 0; }
+  .stats tbody td { text-align: right; font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .stats td small { font-size: 11.5px; font-weight: 400; color: var(--quiet); margin-left: 1px; }
+  .stats td.strong { font-weight: 800; }
+  .st-name { display: inline-flex; align-items: center; gap: 5px; font-size: 14.5px; font-weight: 700; }
+  .st-role { display: block; font-size: 11.5px; font-weight: 400; color: var(--quiet); }
+  .exempt {
+    font-style: normal; font-size: 10.5px; font-weight: 600; padding: 2px 6px; border-radius: 999px;
+    background: var(--fill); color: var(--quiet);
+  }
+
+  /* share */
+  .share-btns { display: flex; flex-direction: column; gap: 8px; }
+  .btn-key, .btn-soft {
+    width: 100%; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 7px;
+    font-size: 14.5px; font-weight: 700; transition: transform .12s ease-out;
+  }
+  .btn-key { background: var(--key); color: var(--on-key); }
+  .btn-soft { background: var(--fill); color: var(--text); }
+  .btn-key:active, .btn-soft:active { transform: scale(.97); }
+  .btn-text { height: 44px; color: var(--quiet); font-size: 13px; font-weight: 600; border-radius: 12px; transition: transform .12s ease-out; }
+  .btn-text:active { transform: scale(.97); }
+
+  /* sheet */
+  .sheet-root { position: fixed; inset: 0; z-index: 50; }
+  .backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / .42); }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px;
+    background: var(--card); border-radius: 20px 20px 0 0; box-shadow: 0 8px 28px rgb(0 0 0 / .14);
+    padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 10px; max-height: 88vh;
+    animation: sheetUp .18s ease-out;
+  }
+  @keyframes sheetUp { from { transform: translateY(18px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sheet-head h2 { font-size: 17px; font-weight: 700; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 12px; background: var(--fill); color: var(--text); display: inline-flex; align-items: center; justify-content: center; transition: transform .12s ease-out; }
+  .icon-btn:active { transform: scale(.94); }
+  .sheet-tabs { align-self: flex-start; }
+  .sheet-hint { margin-top: -4px; }
+  #sheetText { -webkit-user-select: text; user-select: text; }
+  #sheetText {
+    width: 100%; flex: 1 1 auto; min-height: 220px; max-height: 46vh; background: var(--fill); border: none; border-radius: 12px;
+    padding: 12px; font-size: 13px; line-height: 1.55; color: var(--text); resize: none;
+    font-family: Pretendard, system-ui, -apple-system, sans-serif; white-space: pre; overflow: auto;
+  }
+  #sheetText:focus { outline: none; box-shadow: 0 0 0 2px var(--key); }
+
+  /* toast */
+  .toast {
+    position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); z-index: 60;
+    transform: translate(-50%, -8px); max-width: calc(100% - 32px); text-align: center;
+    background: var(--key); color: var(--on-key); padding: 10px 16px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 600; opacity: 0; pointer-events: none;
+    box-shadow: 0 8px 28px rgb(0 0 0 / .14);
+    transition: opacity .16s ease-out, transform .16s ease-out;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+</head>
+<body>
+<!-- inline glyph sprite (standalone web) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="glyph-alert-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+  <symbol id="glyph-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="glyph-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="glyph-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="glyph-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="glyph-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="glyph-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></symbol>
+  <symbol id="glyph-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+  <symbol id="glyph-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+  <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="glyph-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>듀티케어</h1>
+      <p class="sub">업종별 교대 근무표 자동 편성 — 실제로 작동하는 예시 웹앱</p>
+    </div>
+    <span class="top-tag">예시 데이터</span>
+  </header>
+
+  <div class="cols">
+    <div class="col">
+      <section class="card" id="setupCard" aria-labelledby="setupTitle">
+        <div class="card-head"><h2 id="setupTitle">업종과 기간</h2></div>
+        <div class="presets" id="presetRow" role="group" aria-label="업종 프리셋"></div>
+        <p class="preset-desc" id="presetDesc"></p>
+
+        <div class="period-row">
+          <span class="lbl" id="periodLbl">기간</span>
+          <div class="seg" id="periodSeg" role="group" aria-labelledby="periodLbl">
+            <button type="button" data-period="14">2주 (14일)</button>
+            <button type="button" data-period="30">한 달 (30일)</button>
+          </div>
+        </div>
+
+        <div class="needs" id="needsRow" aria-label="근무별 최소 필요 인원"></div>
+
+        <button type="button" class="primary" id="genBtn"></button>
+        <p class="cap gen-hint" id="genHint"></p>
+      </section>
+
+      <section class="card" id="staffCard" aria-labelledby="staffTitle">
+        <div class="card-head">
+          <h2 id="staffTitle">직원 &amp; 희망휴무</h2>
+          <p class="cap">이름을 눌러 희망휴무·야간 제외를 바꿔 보세요</p>
+        </div>
+        <div id="staffList"></div>
+        <form id="addForm" class="addform" autocomplete="off">
+          <input class="field" id="newName" type="text" placeholder="이름" maxlength="12" aria-label="새 직원 이름">
+          <input class="field" id="newRole" type="text" placeholder="직종 (예: 요양보호사)" maxlength="16" aria-label="새 직원 직종">
+          <button type="submit" class="btn-add" aria-label="직원 추가"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>추가</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card" id="schedCard" aria-labelledby="schedTitle">
+        <div class="card-head">
+          <h2 id="schedTitle">근무표</h2>
+          <p class="cap" id="schedMeta"></p>
+        </div>
+        <div id="schedBody"></div>
+      </section>
+
+      <section class="card" id="statsCard" aria-labelledby="statsTitle" hidden>
+        <div class="card-head">
+          <h2 id="statsTitle">직원별 공정성</h2>
+          <p class="cap" id="statsMeta"></p>
+        </div>
+        <div class="stat-wrap" id="statWrap"></div>
+      </section>
+
+      <section class="card" id="shareCard" aria-labelledby="shareTitle" hidden>
+        <div class="card-head">
+          <h2 id="shareTitle">공유와 공지</h2>
+          <p class="cap">카톡 단톡방에 그대로 붙여넣을 수 있어요</p>
+        </div>
+        <div class="share-btns">
+          <button type="button" class="btn-key" id="copyNotice"><svg class="glyph" aria-hidden="true"><use href="#glyph-megaphone"></use></svg>카톡 공지 복사</button>
+          <button type="button" class="btn-soft" id="copyEmp"><svg class="glyph" aria-hidden="true"><use href="#glyph-list"></use></svg>직원별 요약 복사</button>
+          <button type="button" class="btn-text" id="previewBtn">문구 미리보기</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-root" id="sheetRoot" hidden>
+  <div class="backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">공유 문구</h2>
+      <button type="button" class="icon-btn" id="sheetClose" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="seg sheet-tabs" id="sheetTabs" role="group" aria-label="문구 종류">
+      <button type="button" data-tab="notice">카톡 공지</button>
+      <button type="button" data-tab="emp">직원별 요약</button>
+    </div>
+    <p class="cap sheet-hint">문구를 길게 눌러 모두 선택한 뒤 복사하거나, 아래 [복사하기]를 눌러 보세요.</p>
+    <textarea id="sheetText" readonly aria-label="공유 문구"></textarea>
+    <button type="button" class="btn-key" id="sheetCopy"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg><span>복사하기</span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var PRESETS = DC.PRESETS;
+  var LS = {
+    preset: 'dutycare.preset',
+    mins: 'dutycare.mins',
+    period: 'dutycare.period',
+    staff: 'dutycare.staff',
+    schedule: 'dutycare.schedule'
+  };
+  function prefKey(id) { return 'dutycare.pref.' + id; }
+  function $(id) { return document.getElementById(id); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 저장 공간이 없으면 조용히 넘어감 */ } }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  var state = {
+    presetId: 'care',
+    period: 14,
+    mins: {},
+    staff: [],
+    grid: null,
+    openPref: null,
+    staffCustom: false,
+    analysis: null
+  };
+
+  function preset() { return PRESETS[state.presetId]; }
+  function findEmp(id) {
+    for (var i = 0; i < state.staff.length; i++) if (state.staff[i].id === id) return state.staff[i];
+    return null;
+  }
+  function shiftByKey(P, key) {
+    for (var i = 0; i < P.shifts.length; i++) if (P.shifts[i].key === key) return P.shifts[i];
+    return null;
+  }
+  function cellText(P, code) {
+    if (code === 'OFF') return 'OFF';
+    var s = shiftByKey(P, code);
+    if (!s) return code;
+    return P.cellMode === 'label' ? s.label : s.key;
+  }
+  function dayName(P, code) {
+    if (code === 'OFF') return '휴무';
+    var s = shiftByKey(P, code);
+    return s ? s.label : code;
+  }
+  function dateLabel(d) { return DC.fmt(d) + '(' + DC.week(d) + ')'; }
+
+  /* ── 저장값 읽어오기 ─────────────────────────────────── */
+  function loadPrefs(id, fallback) {
+    var raw = lsGet(prefKey(id));
+    if (raw) {
+      try {
+        var a = JSON.parse(raw);
+        if (Array.isArray(a)) {
+          return a.filter(function (n) { return typeof n === 'number' && n >= 1 && n <= 31; });
+        }
+      } catch (e) {}
+    }
+    return fallback.slice();
+  }
+  function sampleStaff(pid) {
+    var list = DC.SAMPLE[pid] || [];
+    return list.map(function (s, i) {
+      var id = pid + '-' + (i + 1);
+      return { id: id, name: s.name, role: s.role, nightExempt: !!s.nightExempt, prefs: loadPrefs(id, s.prefs || []) };
+    });
+  }
+
+  function initState() {
+    var pid = lsGet(LS.preset);
+    if (!PRESETS[pid]) pid = 'care';
+    state.presetId = pid;
+
+    var per = Number(lsGet(LS.period));
+    state.period = per === 30 ? 30 : 14;
+
+    var P = PRESETS[pid];
+    var savedMins = null;
+    try { savedMins = JSON.parse(lsGet(LS.mins) || 'null'); } catch (e) {}
+    state.mins = {};
+    P.shifts.forEach(function (s) {
+      var v = savedMins && typeof savedMins[s.key] === 'number' ? savedMins[s.key] : P.min[s.key];
+      state.mins[s.key] = Math.max(0, Math.min(6, v));
+    });
+
+    var rawStaff = lsGet(LS.staff);
+    if (rawStaff) {
+      try {
+        var arr = JSON.parse(rawStaff);
+        if (Array.isArray(arr) && arr.length) {
+          state.staff = arr.map(function (s) {
+            return {
+              id: String(s.id), name: String(s.name), role: String(s.role || ''),
+              nightExempt: !!s.nightExempt, prefs: loadPrefs(String(s.id), [])
+            };
+          });
+          state.staffCustom = true;
+        }
+      } catch (e) {}
+    }
+    if (!state.staff.length) state.staff = sampleStaff(pid);
+
+    var rawSched = lsGet(LS.schedule);
+    if (rawSched) {
+      try {
+        var g = JSON.parse(rawSched);
+        if (g && g.presetId === pid && g.days === state.period && g.rows && typeof g.rows === 'object') {
+          var rows = {};
+          var ok = true;
+          state.staff.forEach(function (e) {
+            var r = g.rows[e.id];
+            if (Array.isArray(r) && r.length === state.period) rows[e.id] = r.slice();
+            else ok = false;
+          });
+          if (ok) state.grid = { presetId: pid, days: state.period, rows: rows };
+        }
+      } catch (e) {}
+    }
+  }
+
+  function saveStaff() {
+    lsSet(LS.staff, JSON.stringify(state.staff.map(function (e) {
+      return { id: e.id, name: e.name, role: e.role, nightExempt: e.nightExempt };
+    })));
+    state.staffCustom = true;
+  }
+  function savePrefs(e) { lsSet(prefKey(e.id), JSON.stringify(e.prefs.slice().sort(function (a, b) { return a - b; }))); }
+  function saveMins() { lsSet(LS.mins, JSON.stringify(state.mins)); }
+  function saveSchedule() {
+    if (state.grid) lsSet(LS.schedule, JSON.stringify(state.grid));
+    else lsDel(LS.schedule);
+  }
+
+  /* ── 화면 그리기: 설정 ──────────────────────────────── */
+  function renderSetup() {
+    var P = preset();
+    $('presetRow').innerHTML = Object.keys(PRESETS).map(function (k) {
+      var p = PRESETS[k];
+      var on = k === state.presetId;
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-preset="' + k + '" aria-pressed="' + on + '">' + esc(p.name) + '</button>';
+    }).join('');
+    $('presetDesc').textContent = P.desc;
+
+    var segBtns = $('periodSeg').querySelectorAll('button');
+    for (var i = 0; i < segBtns.length; i++) {
+      var on = Number(segBtns[i].getAttribute('data-period')) === state.period;
+      segBtns[i].classList.toggle('on', on);
+      segBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    $('needsRow').innerHTML = P.shifts.map(function (s, idx) {
+      var v = state.mins[s.key] || 0;
+      return '<div class="need-row">' +
+        '<span class="need-lbl"><i class="sw t' + idx + '" aria-hidden="true">' + esc(s.key) + '</i><b>' + esc(s.label) + '</b><em>' + esc(s.time) + '</em></span>' +
+        '<span class="stepper">' +
+          '<button type="button" class="step" data-step="-1" data-shift="' + s.key + '" aria-label="' + esc(s.label) + ' 필요 인원 줄이기"' + (v <= 0 ? ' disabled' : '') + '><svg class="glyph" aria-hidden="true"><use href="#glyph-minus"></use></svg></button>' +
+          '<output class="step-num" aria-label="' + esc(s.label) + ' 필요 인원">' + v + '</output>' +
+          '<button type="button" class="step" data-step="1" data-shift="' + s.key + '" aria-label="' + esc(s.label) + ' 필요 인원 늘리기"' + (v >= 6 ? ' disabled' : '') + '><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg></button>' +
+        '</span></div>';
+    }).join('');
+
+    $('genBtn').innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>' + (state.grid ? '다시 자동 편성' : '근무표 자동 편성');
+    $('genHint').textContent = (state.period === 30 ? '한 달(30일)' : '2주(14일)') + ' 근무표를 희망휴무·야간 휴식·최소 인원 기준에 맞춰 편성합니다.';
+  }
+
+  /* ── 화면 그리기: 직원 ──────────────────────────────── */
+  function fmtPrefList(e) {
+    var days = e.prefs.slice().sort(function (a, b) { return a - b; });
+    if (!days.length) return '희망휴무 없음';
+    var txt = days.slice(0, 4).map(function (d) { return DC.fmt(d - 1); }).join(', ');
+    return '희망휴무 ' + txt + (days.length > 4 ? ' 외 ' + (days.length - 4) + '일' : '');
+  }
+
+  function renderStaff() {
+    $('staffList').innerHTML = state.staff.map(function (e) {
+      var open = state.openPref === e.id;
+      var html = '<div class="emp" data-id="' + esc(e.id) + '">' +
+        '<div class="emp-top">' +
+          '<span class="emp-who"><b class="emp-name">' + esc(e.name) + '</b><span class="emp-role">' + esc(e.role || '') + '</span></span>' +
+          '<button type="button" class="pill-toggle' + (e.nightExempt ? ' on' : '') + '" data-act="night" data-id="' + esc(e.id) + '" aria-pressed="' + e.nightExempt + '">야간 제외</button>' +
+        '</div>' +
+        '<button type="button" class="pref-btn" data-act="pref" data-id="' + esc(e.id) + '" aria-expanded="' + open + '">' +
+          '<span>' + esc(fmtPrefList(e)) + '</span>' +
+          '<svg class="glyph" aria-hidden="true"><use href="#glyph-' + (open ? 'chevron-up' : 'chevron-down') + '"></use></svg>' +
+        '</button>';
+
+      if (open) {
+        var chips = '';
+        for (var d = 1; d <= state.period; d++) {
+          var on = e.prefs.indexOf(d) >= 0;
+          var dt = DC.date(d - 1);
+          var weekend = DC.isWeekend(d - 1);
+          chips += '<button type="button" class="daychip' + (on ? ' on' : '') + (weekend ? ' we' : '') + '" data-act="prefday" data-id="' + esc(e.id) + '" data-day="' + d + '" aria-pressed="' + on + '" aria-label="' + esc(DC.fmtLong(d - 1)) + ' 희망휴무">' +
+            '<b>' + dt.getDate() + '</b><i>' + DC.week(d - 1) + '</i></button>';
+        }
+        html += '<div class="pref-panel">' +
+          '<div class="daychips">' + chips + '</div>' +
+          '<div class="pref-foot"><span class="cap">고른 날짜는 휴무(OFF)로 배정됩니다</span>' +
+          '<button type="button" class="danger-btn" data-act="del" data-id="' + esc(e.id) + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>직원 삭제</button></div>' +
+        '</div>';
+      }
+      return html + '</div>';
+    }).join('');
+  }
+
+  /* ── 화면 그리기: 근무표 ────────────────────────────── */
+  function computeAnalysis() {
+    if (!state.grid) { state.analysis = null; return; }
+    state.analysis = DC.analyze(state.presetId, state.mins, state.staff, state.grid.rows, state.grid.days);
+  }
+
+  function renderSchedule() {
+    var P = preset();
+    var meta = $('schedMeta');
+    var body = $('schedBody');
+
+    var old = $('gridScroll');
+    var prevScroll = old ? { l: old.scrollLeft, t: old.scrollTop } : null;
+    var activeAttr = document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute('data-cell') : null;
+
+    if (!state.grid) {
+      meta.textContent = '아직 편성 전';
+      body.innerHTML = '<div class="empty">' +
+        '<svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>' +
+        '<p>아직 근무표가 없어요.<br>왼쪽(또는 위)의 <b>[근무표 자동 편성]</b>을 누르면 ' + (state.period === 30 ? '한 달(30일)' : '2주(14일)') + ' 근무표가 여기에 만들어집니다.</p>' +
+      '</div>';
+      return;
+    }
+
+    var a = state.analysis;
+    var days = state.grid.days;
+    meta.textContent = dateLabel(0) + ' ~ ' + dateLabel(days - 1) + ' · ' + (days === 30 ? '30일' : '14일') + ' · ' + P.name;
+
+    var legend = '<div class="legend">' + P.shifts.map(function (s, i) {
+      return '<span class="lg"><i class="sw t' + i + '" aria-hidden="true">' + esc(s.key) + '</i>' + esc(s.label) + ' <em>' + esc(s.time) + '</em></span>';
+    }).join('') + '<span class="lg"><i class="sw off" aria-hidden="true">OFF</i>휴무</span></div>';
+
+    var status = '<div class="status">';
+    if (a.violationCount === 0) {
+      status += '<span class="tagpill ok"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>규칙 위반 없음</span>';
+    } else {
+      status += '<span class="tagpill bad"><svg class="glyph" aria-hidden="true"><use href="#glyph-alert-circle"></use></svg>규칙 위반 ' + a.violationCount + '건</span>';
+    }
+    if (a.shortageDays.length === 0) {
+      status += '<span class="tagpill ok">최소 인원 충족</span>';
+    } else {
+      status += '<span class="tagpill warn">인원 부족 ' + a.shortageDays.length + '일</span>';
+    }
+    status += '</div>';
+
+    var issues = '';
+    var rowsHtml = [];
+    for (var dd = 0; dd < days; dd++) {
+      for (var v = 0; v < a.violList.length; v++) {
+        if (a.violList[v].d !== dd) continue;
+        rowsHtml.push('<div class="issue bad"><svg class="glyph" aria-hidden="true"><use href="#glyph-alert-circle"></use></svg><span>' + esc(dateLabel(dd)) + ' · ' + esc(a.violList[v].name) + ' — ' + esc(a.violList[v].msg) + '</span></div>');
+      }
+      if (a.shortageByDay[dd]) {
+        a.shortageByDay[dd].forEach(function (l) {
+          rowsHtml.push('<div class="issue warn"><svg class="glyph" aria-hidden="true"><use href="#glyph-info"></use></svg><span>' + esc(dateLabel(dd)) + ' · ' + esc(l.label) + ' ' + (l.need - l.have) + '명 부족 (' + l.have + '/' + l.need + ')</span></div>');
+        });
+      }
+    }
+    if (rowsHtml.length) issues = '<div class="issues' + (rowsHtml.length > 5 ? ' scroll' : '') + '">' + rowsHtml.join('') + '</div>';
+
+    var head = '<tr><th class="namecol" scope="col">직원</th>';
+    for (var d = 0; d < days; d++) {
+      var wkd = DC.date(d).getDay();
+      var cls = wkd === 0 ? ' sun' : wkd === 6 ? ' sat' : '';
+      var hasShort = !!a.shortageByDay[d];
+      head += '<th scope="col" class="dhead' + cls + (hasShort ? ' has-short' : '') + '">' +
+        '<span class="dd">' + DC.date(d).getDate() + '</span>' +
+        '<span class="dw">' + DC.week(d) + (hasShort ? '<i class="warn-dot" aria-label="인원 부족"></i>' : '') + '</span></th>';
+    }
+    head += '</tr>';
+
+    var shiftIdx = {};
+    P.shifts.forEach(function (s, i) { shiftIdx[s.key] = i; });
+
+    var trs = state.staff.map(function (e) {
+      var row = state.grid.rows[e.id] || [];
+      var tds = '';
+      for (var d2 = 0; d2 < days; d2++) {
+        var c = row[d2] || 'OFF';
+        var key = e.id + '|' + d2;
+        var bad = a.cells[key];
+        var txt = cellText(P, c);
+        var cls2;
+        if (c === 'OFF') cls2 = 'off';
+        else cls2 = 't' + (shiftIdx[c] !== undefined ? shiftIdx[c] : 0) + (txt.length > 1 ? ' two' : '');
+        var aria = e.name + ' ' + DC.fmtLong(d2) + ': ' + dayName(P, c) + (bad ? ' · 위반: ' + bad.join(', ') : '');
+        tds += '<td><button type="button" class="cell ' + cls2 + (bad ? ' bad' : '') + '" data-act="cell" data-id="' + esc(e.id) + '" data-day="' + d2 + '" data-cell="' + esc(key) + '" aria-label="' + esc(aria) + '">' +
+          esc(txt) + (bad ? '<span class="badge" aria-hidden="true">!</span>' : '') + '</button></td>';
+      }
+      return '<tr><th scope="row" class="namecol"><span class="nm">' + esc(e.name) + '</span><span class="rl">' + esc(e.role || '') + '</span></th>' + tds + '</tr>';
+    }).join('');
+
+    var seq = P.shifts.map(function (s) { return s.label; }).join(' → ') + ' → OFF';
+    body.innerHTML = legend + status + issues +
+      '<div class="grid-scroll" id="gridScroll"><table class="sched"><thead>' + head + '</thead><tbody>' + trs + '</tbody></table></div>' +
+      '<p class="cap grid-hint">칸을 누를 때마다 ' + esc(seq) + ' 순으로 바뀌고, 규칙을 어긴 칸은 빨간 테두리와 ! 배지로 바로 표시됩니다.</p>';
+
+    var sc = $('gridScroll');
+    if (sc && prevScroll) { sc.scrollLeft = prevScroll.l; sc.scrollTop = prevScroll.t; }
+    if (sc && activeAttr) {
+      var sel = '[data-cell="' + activeAttr.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"]';
+      var btn = sc.querySelector(sel);
+      if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
+    }
+  }
+
+  /* ── 화면 그리기: 통계 ──────────────────────────────── */
+  function renderStats() {
+    var card = $('statsCard');
+    if (!state.grid) { card.hidden = true; return; }
+    card.hidden = false;
+    var P = preset();
+    var rows = DC.stats(state.presetId, state.staff, state.grid.rows, state.grid.days);
+
+    var nights = rows.filter(function (r) { return !r.nightExempt; }).map(function (r) { return r.night; });
+    var meta = '';
+    if (nights.length) {
+      var mx = Math.max.apply(null, nights), mn = Math.min.apply(null, nights);
+      meta = '야간 최다 ' + mx + '회 · 최소 ' + mn + '회 (차이 ' + (mx - mn) + ')';
+    }
+    $('statsMeta').textContent = meta;
+
+    var nightCol = P.id === 'store' ? '야간(마감)' : '야간(N)';
+    var html = '<table class="stats"><thead><tr>' +
+      '<th scope="col">직원</th><th scope="col">총 근무</th><th scope="col">' + esc(nightCol) + '</th><th scope="col">주말</th><th scope="col">휴무</th>' +
+      '</tr></thead><tbody>';
+    rows.forEach(function (r) {
+      html += '<tr>' +
+        '<th scope="row"><span class="st-name">' + esc(r.name) + (r.nightExempt ? '<i class="exempt">야간 제외</i>' : '') + '</span><span class="st-role">' + esc(r.role) + '</span></th>' +
+        '<td>' + r.work + '<small>일</small></td>' +
+        '<td class="' + (r.night > 0 ? 'strong' : '') + '">' + r.night + '<small>회</small></td>' +
+        '<td>' + r.we + '<small>일</small></td>' +
+        '<td>' + r.off + '<small>일</small></td>' +
+      '</tr>';
+    });
+    html += '</tbody></table>';
+    $('statWrap').innerHTML = html;
+  }
+
+  function refresh() {
+    computeAnalysis();
+    renderSetup();
+    renderStaff();
+    renderSchedule();
+    renderStats();
+    $('shareCard').hidden = !state.grid;
+  }
+
+  /* ── 공유 문구 ──────────────────────────────────────── */
+  function buildNotice() {
+    var P = preset();
+    var days = state.grid.days;
+    var a = state.analysis;
+    var L = [];
+    L.push('[듀티케어] ' + dateLabel(0) + ' ~ ' + dateLabel(days - 1) + ' 근무표 · ' + P.name);
+    L.push('필요 인원: ' + P.shifts.map(function (s) { return s.label + ' ' + (state.mins[s.key] || 0) + '명'; }).join(' / '));
+    L.push('');
+    for (var d = 0; d < days; d++) {
+      var by = {};
+      P.shifts.forEach(function (s) { by[s.key] = []; });
+      var offs = [];
+      state.staff.forEach(function (e) {
+        var c = (state.grid.rows[e.id] || [])[d] || 'OFF';
+        if (c === 'OFF') offs.push(e.name);
+        else if (by[c]) by[c].push(e.name);
+      });
+      L.push(dateLabel(d) + (DC.isWeekend(d) ? ' 주말' : ''));
+      P.shifts.forEach(function (s) {
+        L.push(' ' + s.label + '(' + s.time + '): ' + (by[s.key].length ? by[s.key].join(', ') : '—'));
+      });
+      L.push(' 휴무: ' + (offs.length ? offs.join(', ') : '—'));
+      if (a.shortageByDay[d]) {
+        L.push(' ⚠ 인원 부족: ' + a.shortageByDay[d].map(function (l) { return l.label + ' ' + (l.need - l.have) + '명'; }).join(', '));
+      }
+    }
+    if (a.violationCount) {
+      L.push('');
+      L.push('⚠ 규칙 확인 필요 (' + a.violationCount + '건)');
+      a.violList.slice(0, 12).forEach(function (v) {
+        L.push(' - ' + dateLabel(v.d) + ' ' + v.name + ': ' + v.msg);
+      });
+      if (a.violList.length > 12) L.push(' …외 ' + (a.violList.length - 12) + '건');
+    } else {
+      L.push('');
+      L.push('규칙 위반 없이 편성됐어요. 희망휴무·야간 휴식·최소 인원 기준을 확인했습니다.');
+    }
+    return L.join('\n');
+  }
+
+  function buildEmpText() {
+    var P = preset();
+    var days = state.grid.days;
+    var L = [];
+    L.push('[듀티케어] ' + dateLabel(0) + ' ~ ' + dateLabel(days - 1) + ' 개인별 근무표 · ' + P.name);
+    var st = DC.stats(state.presetId, state.staff, state.grid.rows, days);
+    state.staff.forEach(function (e, i) {
+      var s = st[i];
+      var row = state.grid.rows[e.id] || [];
+      L.push('');
+      L.push('■ ' + e.name + ' (' + (e.role || '직원') + ') — 근무 ' + s.work + '일 · ' + P.nightLabel + ' ' + s.night + '회 · 휴무 ' + s.off + '일' + (e.nightExempt ? ' · 야간 제외' : ''));
+      var parts = [];
+      for (var d = 0; d < days; d++) {
+        parts.push(DC.fmt(d) + ' ' + dayName(P, row[d] || 'OFF'));
+      }
+      for (var k = 0; k < parts.length; k += 6) {
+        L.push('  ' + parts.slice(k, k + 6).join(' · '));
+      }
+    });
+    return L.join('\n');
+  }
+
+  var sheetState = { tab: 'notice' };
+
+  function renderSheet() {
+    var tabs = $('sheetTabs').querySelectorAll('button');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-tab') === sheetState.tab;
+      tabs[i].classList.toggle('on', on);
+      tabs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var ta = $('sheetText');
+    ta.value = sheetState.tab === 'notice' ? buildNotice() : buildEmpText();
+    ta.scrollTop = 0;
+    $('sheetCopy').querySelector('span').textContent = '복사하기';
+  }
+  function openSheet(tab, selectAll) {
+    if (!state.grid) return;
+    sheetState.tab = tab || 'notice';
+    $('sheetRoot').hidden = false;
+    renderSheet();
+    if (selectAll) {
+      var ta = $('sheetText');
+      try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+      ta.scrollTop = 0;
+    } else {
+      $('sheetClose').focus();
+    }
+  }
+  function closeSheet() {
+    $('sheetRoot').hidden = true;
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2000);
+  }
+
+  function attemptExecCopy(textarea) {
+    try { textarea.focus(); } catch (e) {}
+    try { textarea.select(); } catch (e) {}
+    try { textarea.setSelectionRange(0, textarea.value.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    return ok;
+  }
+
+  /* ── 동작 ──────────────────────────────────────────── */
+  function setPreset(k) {
+    if (k === state.presetId || !PRESETS[k]) return;
+    state.presetId = k;
+    lsSet(LS.preset, k);
+    state.mins = clone(PRESETS[k].min);
+    saveMins();
+    state.grid = null;
+    saveSchedule();
+    if (!state.staffCustom) state.staff = sampleStaff(k);
+    state.openPref = null;
+    refresh();
+    toast(PRESETS[k].name + ' 기준으로 바뀌었어요. [근무표 자동 편성]을 눌러 주세요');
+  }
+
+  function setPeriod(n) {
+    if (n !== 14 && n !== 30) return;
+    if (n === state.period) return;
+    state.period = n;
+    lsSet(LS.period, String(n));
+    state.grid = null;
+    saveSchedule();
+    state.openPref = null;
+    refresh();
+    toast((n === 30 ? '한 달(30일)' : '2주(14일)') + '로 바꿨어요. [근무표 자동 편성]을 눌러 주세요');
+  }
+
+  function stepMin(key, delta) {
+    var cur = state.mins[key] || 0;
+    var next = Math.max(0, Math.min(6, cur + delta));
+    if (next === cur) return;
+    state.mins[key] = next;
+    saveMins();
+    refresh();
+  }
+
+  function generate() {
+    if (!state.staff.length) { toast('직원을 먼저 추가해 주세요'); return; }
+    var res = DC.generate(state.presetId, state.mins, state.staff, state.period);
+    state.grid = { presetId: state.presetId, days: state.period, rows: res.rows };
+    saveSchedule();
+    refresh();
+    if (res.shortage > 0) toast('인원이 부족한 날이 있어요. 필요 인원이나 직원 수를 조정해 보세요');
+    else toast((state.period === 30 ? '30일' : '14일') + ' 근무표를 편성했어요');
+    var card = $('schedCard');
+    if (card && card.scrollIntoView) {
+      setTimeout(function () { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+    }
+  }
+
+  function cycleCell(id, d) {
+    if (!state.grid) return;
+    var P = preset();
+    var row = state.grid.rows[id];
+    if (!row) return;
+    var order = P.shifts.map(function (s) { return s.key; }).concat(['OFF']);
+    var cur = row[d] || 'OFF';
+    var idx = order.indexOf(cur);
+    row[d] = order[(idx + 1) % order.length];
+    saveSchedule();
+    computeAnalysis();
+    renderSchedule();
+    renderStats();
+  }
+
+  function removeEmp(id) {
+    var e = findEmp(id);
+    if (!e) return;
+    state.staff = state.staff.filter(function (x) { return x.id !== id; });
+    if (state.grid && state.grid.rows[id]) delete state.grid.rows[id];
+    lsDel(prefKey(id));
+    saveStaff();
+    if (state.grid) saveSchedule();
+    if (state.openPref === id) state.openPref = null;
+    refresh();
+    toast(e.name + ' 님을 명단에서 뺐어요');
+  }
+
+  /* ── 이벤트 연결 ───────────────────────────────────── */
+  function bind() {
+    $('presetRow').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-preset]');
+      if (b) setPreset(b.getAttribute('data-preset'));
+    });
+    $('periodSeg').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-period]');
+      if (b) setPeriod(Number(b.getAttribute('data-period')));
+    });
+    $('needsRow').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-step]');
+      if (b) stepMin(b.getAttribute('data-shift'), Number(b.getAttribute('data-step')));
+    });
+    $('genBtn').addEventListener('click', generate);
+
+    $('addForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var nameEl = $('newName'), roleEl = $('newRole');
+      var name = nameEl.value.trim();
+      var role = roleEl.value.trim();
+      if (!name) { toast('직원 이름을 입력해 주세요'); nameEl.focus(); return; }
+      var id = 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
+      var e = { id: id, name: name.slice(0, 12), role: (role || '직원').slice(0, 16), nightExempt: false, prefs: [] };
+      state.staff.push(e);
+      if (state.grid) { state.grid.rows[id] = new Array(state.grid.days).fill('OFF'); saveSchedule(); }
+      saveStaff();
+      nameEl.value = '';
+      roleEl.value = '';
+      refresh();
+      toast(e.name + ' 님을 추가했어요' + (state.grid ? ' — 근무표에 OFF로 올라갔어요' : ''));
+    });
+
+    document.addEventListener('click', function (ev) {
+      var t = ev.target.closest ? ev.target.closest('[data-act]') : null;
+      if (!t) return;
+      var act = t.getAttribute('data-act');
+      var id = t.getAttribute('data-id');
+      if (act === 'cell') {
+        cycleCell(id, Number(t.getAttribute('data-day')));
+      } else if (act === 'night') {
+        var e = findEmp(id);
+        if (!e) return;
+        e.nightExempt = !e.nightExempt;
+        saveStaff();
+        refresh();
+      } else if (act === 'pref') {
+        state.openPref = state.openPref === id ? null : id;
+        renderStaff();
+      } else if (act === 'prefday') {
+        var e2 = findEmp(id);
+        if (!e2) return;
+        var day = Number(t.getAttribute('data-day'));
+        var at = e2.prefs.indexOf(day);
+        if (at >= 0) e2.prefs.splice(at, 1);
+        else e2.prefs.push(day);
+        savePrefs(e2);
+        renderStaff();
+        computeAnalysis();
+        renderSchedule();
+        renderStats();
+      } else if (act === 'del') {
+        removeEmp(id);
+      }
+    });
+
+    $('copyNotice').addEventListener('click', function () {
+      if (state.grid) openSheet('notice', true);
+    });
+    $('copyEmp').addEventListener('click', function () {
+      if (state.grid) openSheet('emp', true);
+    });
+    $('previewBtn').addEventListener('click', function () { openSheet('notice', false); });
+
+    $('sheetTabs').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-tab]');
+      if (!b) return;
+      sheetState.tab = b.getAttribute('data-tab');
+      renderSheet();
+    });
+    $('sheetClose').addEventListener('click', closeSheet);
+    $('sheetBackdrop').addEventListener('click', closeSheet);
+    $('sheetCopy').addEventListener('click', function () {
+      var ta = $('sheetText');
+      var label = $('sheetCopy').querySelector('span');
+      if (attemptExecCopy(ta)) {
+        label.textContent = '복사됨';
+        toast('복사했어요. 카톡에 붙여넣어 보세요');
+      } else {
+        try { ta.focus(); ta.select(); } catch (e) {}
+        toast('문구를 길게 눌러 직접 복사해 주세요');
+      }
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !$('sheetRoot').hidden) closeSheet();
+    });
+  }
+
+  initState();
+  bind();
+  refresh();
+})();
+</script>
+</body>
+</html>

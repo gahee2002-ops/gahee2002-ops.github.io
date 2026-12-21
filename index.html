@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<title>작동하는 예시 웹앱 · 청구독촉 &amp; 듀티케어</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F3F4F6;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #000000;
+  --on-key: #FFFFFF;
+  --r-card: 20px;
+  --r-pill: 999px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .07);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  line-height: 1.45;
+  font-size: 15px;
+}
+h1, h2, p { margin: 0; }
+h1, h2 { text-wrap: balance; }
+a { color: inherit; text-decoration: none; }
+.wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: max(28px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(44px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (min-width: 760px) {
+  .wrap { padding-left: max(28px, env(safe-area-inset-left)); padding-right: max(28px, env(safe-area-inset-right)); gap: 20px; }
+}
+.top { padding: 6px 4px 4px; }
+.top h1 { font-size: 28px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+.top p { margin-top: 6px; color: var(--quiet); font-size: 14.5px; }
+.apps { display: grid; gap: 14px; }
+@media (min-width: 720px) {
+  .apps { grid-template-columns: 1fr 1fr; gap: 16px; }
+}
+.app-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 20px 18px;
+  border-radius: var(--r-card);
+  background: var(--card);
+  transition: transform 120ms ease-out;
+}
+.app-card:active { transform: scale(.98); }
+.app-card:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+.app-card .kicker {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--quiet);
+}
+.app-card h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+.app-card .desc { color: var(--quiet); font-size: 14.5px; }
+.app-card .go {
+  margin-top: auto;
+  padding-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  font-size: 15px;
+}
+.glyph { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: middle; }
+.foot { padding: 8px 4px 0; color: var(--faint); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<!-- inline glyph sprite (standalone web) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="glyph-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+<div class="wrap">
+  <header class="top">
+    <h1>작동하는 예시 웹앱</h1>
+    <p>두 가지 예시 웹앱을 실제로 눌러 보고 써볼 수 있어요. 입력한 내용은 이 브라우저에만 저장됩니다.</p>
+  </header>
+
+  <main class="apps">
+    <a class="app-card" href="cheonggu/">
+      <span class="kicker">프리랜서 · 1인 사업자</span>
+      <h2>청구독촉</h2>
+      <p class="desc">견적·청구·미수금을 한눈에. 새 청구를 등록하면 미수금 합계와 연체 건수가 바로 계산되고, 연체 거래처에는 카톡 독촉 문구를 3단계로 복사해 보낼 수 있어요.</p>
+      <span class="go">청구독촉 열기<svg class="glyph" aria-hidden="true"><use href="#glyph-arrow-right"></use></svg></span>
+    </a>
+
+    <a class="app-card" href="dutycare/">
+      <span class="kicker">요양·복지 · 산후조리원 · 관제·물류 · 매장</span>
+      <h2>듀티케어</h2>
+      <p class="desc">업종별 교대 근무표를 자동 편성하고, 나이트 근무 후 휴식 같은 근무 규칙 위반을 검사해 알려줘요. 카톡 공지와 직원별 요약도 한 번에 복사할 수 있어요.</p>
+      <span class="go">듀티케어 열기<svg class="glyph" aria-hidden="true"><use href="#glyph-arrow-right"></use></svg></span>
+    </a>
+  </main>
+
+  <p class="foot">예시 데이터로 채워져 있어 바로 사용해 볼 수 있습니다.</p>
+</div>
+</body>
+</html>

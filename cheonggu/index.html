@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<title>청구독촉 · 예시 웹앱 (실제 작동)</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F3F4F6;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #000000;
+  --on-key: #FFFFFF;
+  --red: #B42318;
+  --red-bg: #FDECEA;
+  --amber: #8A5700;
+  --amber-bg: #FFF3D6;
+  --green: #17703F;
+  --green-bg: #E7F5EC;
+  --r-card: 20px;
+  --r-in: 12px;
+  --r-pill: 999px;
+  --shadow: 0 8px 28px rgb(0 0 0 / .14);
+  --scrim: rgb(0 0 0 / .42);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .07);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --red: #FF9B93;
+    --red-bg: rgb(255 107 107 / .16);
+    --amber: #FFD166;
+    --amber-bg: rgb(255 193 7 / .14);
+    --green: #8CE2AE;
+    --green-bg: rgb(76 217 130 / .14);
+    --shadow: 0 8px 28px rgb(0 0 0 / .5);
+    --scrim: rgb(0 0 0 / .6);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+html.sheet-open, html.sheet-open body { overflow: hidden; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  line-height: 1.45;
+  font-size: 15px;
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2 { text-wrap: balance; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+input { font: inherit; color: inherit; }
+button { transition: transform 120ms ease-out, opacity 120ms ease-out; }
+.btn:active, .abtn:active, .seg-btn:active, .chip:active, .tab:active, .linkbtn:active, .icon-btn:active { transform: scale(.97); }
+button:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+.glyph { width: 20px; height: 20px; flex: none; display: inline-block; vertical-align: middle; }
+
+.wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(44px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+@media (min-width: 760px) {
+  .wrap { padding-left: max(28px, env(safe-area-inset-left)); padding-right: max(28px, env(safe-area-inset-right)); gap: 18px; }
+}
+
+/* header */
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 2px 2px 0; }
+.brand { min-width: 0; }
+.brand h1 { font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.02em; }
+.brand p { margin-top: 3px; font-size: 13px; color: var(--quiet); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 15px; border: 0; border-radius: var(--r-in);
+  background: var(--fill); color: var(--text); font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.btn.key { background: var(--key); color: var(--on-key); }
+.btn.key .glyph { width: 18px; height: 18px; }
+.btn.full { width: 100%; min-height: 52px; font-size: 15.5px; }
+.sheet-foot .btn { flex: 1 1 0; min-height: 52px; font-size: 15px; }
+
+/* cards */
+.card { background: var(--card); border-radius: var(--r-card); padding: 18px; }
+@media (min-width: 760px) { .card { padding: 22px 24px; } }
+
+/* dashboard */
+.dash { display: flex; flex-direction: column; gap: 18px; }
+.dash-hero { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px 16px; }
+.dash-hero > div:first-child { min-width: 0; }
+.stat-label { font-size: 13px; color: var(--quiet); line-height: 1.3; }
+.stat-big { margin-top: 4px; font-size: clamp(28px, 8.8vw, 34px); font-weight: 800; line-height: 1.08; letter-spacing: -.02em; color: var(--red); }
+.stat-big.zero { color: var(--text); }
+.stat-big .unit { margin-left: 3px; font-size: .58em; font-weight: 700; letter-spacing: -.01em; }
+.big-note { margin-top: 6px; font-size: 12px; color: var(--quiet); }
+.dash-over { text-align: right; flex: none; }
+.over-num { margin-top: 4px; font-size: 22px; font-weight: 700; line-height: 1.2; color: var(--red); }
+.over-num.zero { color: var(--text); }
+.over-num .unit { margin-left: 2px; font-size: 14px; font-weight: 600; }
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.dash-grid > div { min-width: 0; }
+.stat-val { margin-top: 4px; font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.stat-val .unit { margin-left: 2px; font-size: 13px; font-weight: 600; color: var(--quiet); }
+.dash-note { font-size: 12px; color: var(--quiet); line-height: 1.5; }
+@media (min-width: 760px) {
+  .dash { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 40px; row-gap: 16px; align-items: center; }
+  .dash-hero { flex-direction: column; align-items: flex-start; gap: 0; }
+  .dash-hero .dash-over { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; text-align: left; }
+  .dash-hero .dash-over .over-num { margin-top: 0; }
+  .dash-grid { align-self: center; }
+  .dash-note { grid-column: 1 / -1; }
+}
+
+/* filter tabs */
+.tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px; margin: 0 -2px; min-width: 0; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-pill);
+  background: var(--card); color: var(--text); font-size: 13.5px; font-weight: 600; white-space: nowrap;
+}
+.tab .n { font-size: 12.5px; font-weight: 600; opacity: .5; }
+.tab[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+.tab[aria-selected="true"] .n { opacity: .68; }
+@media (min-width: 760px) { .tab { flex: 0 0 auto; padding: 0 20px; } }
+
+/* invoice list */
+.list { display: flex; flex-direction: column; gap: 10px; }
+.list .card.inv { padding: 16px; }
+@media (min-width: 760px) { .list .card.inv { padding: 18px 22px; } }
+.inv { display: flex; flex-direction: column; gap: 10px; }
+.inv-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 6px 12px; }
+.inv-title { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; min-width: 0; }
+.inv-client { font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; }
+.inv-money { text-align: right; flex: none; margin-left: auto; }
+.amt { font-size: 18px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; white-space: nowrap; }
+.amt .unit { margin-left: 1px; font-size: .7em; font-weight: 600; }
+.amt-sub { margin-top: 2px; font-size: 12px; color: var(--quiet); white-space: nowrap; }
+.inv-meta { display: flex; flex-wrap: wrap; gap: 2px 6px; font-size: 13px; color: var(--quiet); }
+.inv-actions { display: flex; gap: 8px; margin-top: 2px; }
+.inv-actions.single { justify-content: space-between; align-items: center; }
+.abtn {
+  flex: 1 1 0; min-width: 0; height: 44px; padding: 0 6px; border: 0; border-radius: var(--r-in);
+  background: var(--fill); color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.inv-actions.single .abtn { flex: 0 0 auto; padding: 0 16px; }
+.paid-note { display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--green); }
+.paid-note .glyph { width: 18px; height: 18px; }
+@media (min-width: 760px) {
+  .abtn { flex: 0 0 auto; padding: 0 20px; font-size: 13.5px; }
+  .inv-actions .abtn { flex: 0 0 auto; }
+}
+.tag { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: var(--r-pill); font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.tag .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.tag.overdue { color: var(--red); background: var(--red-bg); }
+.tag.waiting { color: var(--amber); background: var(--amber-bg); }
+.tag.paid { color: var(--green); background: var(--green-bg); }
+.empty { padding: 34px 18px; text-align: center; background: var(--card); border-radius: var(--r-card); font-size: 14px; color: var(--quiet); }
+
+/* footer */
+.foot { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 8px; text-align: center; }
+.foot p { max-width: 46ch; font-size: 12px; line-height: 1.6; color: var(--quiet); }
+.linkbtn { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--quiet); font-size: 13px; font-weight: 600; }
+.linkbtn.armed { background: var(--red-bg); color: var(--red); }
+
+/* sheets */
+.overlay { position: fixed; inset: 0; z-index: 50; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; }
+.sheet {
+  width: min(100%, 540px); max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--card); border-radius: var(--r-card) var(--r-card) 0 0; box-shadow: var(--shadow);
+  animation: sheetIn 180ms ease-out;
+}
+.sheet:focus { outline: none; }
+@keyframes sheetIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (min-width: 760px) {
+  .overlay { align-items: center; padding: 24px; }
+  .sheet { border-radius: var(--r-card); max-height: 88vh; max-height: 88dvh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet { animation: none; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+.sheet-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 14px 10px 20px; }
+.sheet-head h2 { font-size: 19px; font-weight: 700; line-height: 1.3; letter-spacing: -.02em; }
+.sheet-sub { margin-top: 3px; font-size: 13px; color: var(--quiet); }
+.icon-btn { flex: none; width: 44px; height: 44px; margin: -8px -2px 0 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--text); display: inline-flex; align-items: center; justify-content: center; }
+.icon-btn .glyph { width: 20px; height: 20px; }
+.sheet-body { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 20px 18px; }
+.sheet-foot { flex: none; display: flex; gap: 10px; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); background: var(--card); }
+.sheet-foot.stack { flex-direction: column; gap: 10px; }
+
+/* form */
+.field { display: flex; flex-direction: column; gap: 7px; }
+.lbl { font-size: 13px; font-weight: 600; color: var(--text); }
+.hint { font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+.input { width: 100%; height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-in); background: var(--fill); color: var(--text); font-size: 16px; appearance: none; -webkit-appearance: none; }
+.input::placeholder { color: var(--faint); }
+.input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--key); }
+.input.invalid { box-shadow: inset 0 0 0 2px var(--red); }
+input[type="date"].input { display: block; color-scheme: light dark; line-height: 1.2; }
+.money-input { position: relative; }
+.money-input .input { padding-right: 34px; }
+.money-input .suffix { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 15px; color: var(--quiet); pointer-events: none; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg-btn { min-height: 48px; padding: 6px 4px; border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--text); font-size: 13px; font-weight: 600; line-height: 1.25; }
+.seg-btn.on { background: var(--key); color: var(--on-key); }
+.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.chip { min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--text); font-size: 13px; font-weight: 600; }
+.chip.on { background: var(--key); color: var(--on-key); }
+.calc { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: var(--r-in); background: var(--fill); }
+.calc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; color: var(--quiet); }
+.calc-row span:last-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+.calc-row.total { margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--text); }
+.calc-row.total span:last-child { font-size: 17px; font-weight: 800; }
+.calc-row.net { font-size: 15px; font-weight: 700; color: var(--text); }
+.calc-row.net span:last-child { font-size: 17px; font-weight: 800; }
+.form-err { font-size: 13px; font-weight: 600; color: var(--red); }
+
+/* dunning sheet */
+.dun-ctx { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; color: var(--quiet); }
+.stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.stage-desc { font-size: 12.5px; color: var(--quiet); }
+.bubble { padding: 14px 16px; border-radius: var(--r-in); background: var(--fill); font-size: 14.5px; line-height: 1.68; white-space: pre-wrap; color: var(--text); -webkit-user-select: text; user-select: text; }
+.bubble:focus { outline: none; box-shadow: inset 0 0 0 2px var(--key); }
+.dun-note { font-size: 12px; line-height: 1.5; color: var(--quiet); }
+
+/* invoice sheet */
+.doc { display: flex; flex-direction: column; gap: 16px; -webkit-user-select: text; user-select: text; }
+.doc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.doc-title { font-size: 18px; font-weight: 800; letter-spacing: .04em; line-height: 1.3; }
+.doc-no { margin-top: 2px; font-size: 12.5px; color: var(--quiet); }
+.doc-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.doc-parties > div { min-width: 0; }
+.doc-k { margin-bottom: 3px; font-size: 12px; color: var(--quiet); }
+.doc-v { font-size: 14.5px; line-height: 1.4; }
+.doc-v.strong { font-weight: 700; }
+.doc-v.small { font-size: 12.5px; color: var(--quiet); }
+.doc-dates { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--quiet); }
+.doc-table { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--r-in); background: var(--fill); }
+.doc-tr { display: grid; grid-template-columns: minmax(0, 1fr) 30px auto; gap: 10px; align-items: baseline; font-size: 14px; }
+.doc-tr.head { font-size: 12px; color: var(--quiet); }
+.doc-tr .num { text-align: right; white-space: nowrap; }
+.doc-sums { display: flex; flex-direction: column; gap: 7px; padding: 0 2px; }
+.doc-sum { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; color: var(--quiet); }
+.doc-sum span:last-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+.doc-sum.total { margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--text); }
+.doc-sum.total span:last-child { font-size: 19px; font-weight: 800; }
+.doc-acct { padding: 12px 14px; border-radius: var(--r-in); background: var(--fill); }
+.doc-sign { text-align: center; font-size: 12.5px; color: var(--quiet); }
+
+/* toast */
+.toast {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 80; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 28px);
+  padding: 6px 8px 6px 16px; border-radius: var(--r-pill); background: var(--text); color: var(--ground);
+  box-shadow: var(--shadow); font-size: 13.5px; font-weight: 600; line-height: 1.4;
+}
+.toast[hidden] { display: none; }
+.toast:not(:has(.toast-act:not([hidden]))) { padding-right: 16px; }
+.toast-act { flex: none; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: transparent; color: inherit; font-size: 13.5px; font-weight: 800; text-decoration: underline; }
+</style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+</head>
+<body>
+<!-- inline glyph sprite (standalone web) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>청구독촉</h1>
+      <p>견적·청구·미수금 한눈에 보기</p>
+    </div>
+    <button type="button" class="btn key" id="btnNew">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>새 청구
+    </button>
+  </header>
+
+  <section class="card dash" aria-label="미수금 요약">
+    <div class="dash-hero">
+      <div>
+        <div class="stat-label">미수금 합계</div>
+        <div class="stat-big" id="dOut">0<span class="unit">원</span></div>
+        <div class="big-note">아직 입금받지 못한 금액이에요</div>
+      </div>
+      <div class="dash-over">
+        <div class="stat-label">연체 건수</div>
+        <div class="over-num" id="dOver">0<span class="unit">건</span></div>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div>
+        <div class="stat-label">이번 달 총 청구액</div>
+        <div class="stat-val" id="dTotal">0<span class="unit">원</span></div>
+      </div>
+      <div>
+        <div class="stat-label">입금 완료액</div>
+        <div class="stat-val" id="dPaid">0<span class="unit">원</span></div>
+      </div>
+    </div>
+    <p class="dash-note" id="dashNote">입금 완료액과 미수금은 원천징수 차감 후 실수령액 기준이에요.</p>
+  </section>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="청구 상태 필터"></div>
+
+  <main class="list" id="list" aria-label="청구 목록"></main>
+
+  <footer class="foot">
+    <p>예시 웹앱이에요. 여기서 바꾼 내용은 이 기기에만 저장되고, 실제 세금 신고·자문과는 다를 수 있어요. 공급자 정보와 입금 계좌는 예시예요.</p>
+    <button type="button" class="linkbtn" id="btnReset">예시 데이터로 되돌리기</button>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheetTitle"></h2>
+        <p class="sheet-sub" id="sheetSub"></p>
+      </div>
+      <button type="button" class="icon-btn" id="sheetClose" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+    <div class="sheet-foot" id="sheetFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <span id="toastMsg"></span>
+  <button type="button" class="toast-act" id="toastAct" hidden></button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SEED_KEY = 'cg1.seed';
+  var CLI_P = 'cg1.client.';
+  var INV_P = 'cg1.invoice.';
+  var SUPPLIER = { name: '오후 스튜디오', bizNo: '123-45-67890', bank: '카카오뱅크 3333-00-0000000', holder: '오후 스튜디오' };
+
+  var TAX = {
+    vat: { pill: '부가세 10% 별도', taxLabel: '부가세 (10%)', hint: '공급가액에 부가세 10%를 더해 청구해요. 부가세는 나중에 신고·납부할 금액이에요.' },
+    wht: { pill: '3.3% 원천징수', taxLabel: '원천징수 (3.3%)', hint: '거래처가 3.3%를 원천징수하고, 차감된 실수령액을 입금해요.' },
+    exempt: { pill: '면세', taxLabel: '세액 (면세)', hint: '면세 항목이라 세액 없이 공급가액만 청구해요.' }
+  };
+  var STAGES = [
+    { key: 'soft', name: '부드러움', desc: '입금 기한 전이거나 초반에 가볍게 알려주는 문구예요.' },
+    { key: 'polite', name: '정중', desc: '기한이 지난 뒤 정중하게 다시 요청하는 문구예요.' },
+    { key: 'final', name: '최종', desc: '연체가 길어졌을 때 마지막으로 보내는 문구예요.' }
+  ];
+  var FILTERS = [
+    { key: 'all', label: '전체' },
+    { key: 'overdue', label: '연체만' },
+    { key: 'waiting', label: '입금대기' },
+    { key: 'paid', label: '완납' }
+  ];
+
+  /* ---------- storage ---------- */
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} },
+    keys: function () {
+      var out = [];
+      try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k) out.push(k); } } catch (e) {}
+      return out;
+    }
+  };
+
+  /* ---------- date & number helpers ---------- */
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function toStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parseDate(s) { var p = String(s).split('-').map(Number); return new Date(p[0], (p[1] || 1) - 1, p[2] || 1); }
+  function todayD() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+  function diffDays(a, b) { return Math.round((a.getTime() - b.getTime()) / 86400000); }
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  function fmtLong(s) { if (!s) return ''; var d = parseDate(s); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')'; }
+  function fmtShort(s) { if (!s) return ''; var d = parseDate(s); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+  function fmtDot(s) { if (!s) return ''; var d = parseDate(s); return (d.getMonth() + 1) + '.' + d.getDate() + ' (' + WD[d.getDay()] + ')'; }
+  function comma(n) { var s = Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (n < 0 ? '-' : '') + s; }
+  function won(n) { return comma(n) + '원'; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  /* ---------- calc ---------- */
+  function calcInvoice(inv) {
+    var supply = Math.max(0, Math.round(Number(inv.supply) || 0));
+    var t = inv.taxType || 'vat';
+    var tax = 0, total = supply, net = supply;
+    if (t === 'vat') { tax = Math.round(supply * 0.1); total = supply + tax; net = total; }
+    else if (t === 'wht') { tax = Math.round(supply * 0.033); total = supply; net = supply - tax; }
+    return { supply: supply, tax: tax, total: total, net: net, taxType: t, taxLabel: (TAX[t] || TAX.vat).taxLabel };
+  }
+  function statusOf(inv, t) {
+    t = t || todayD();
+    if (inv.paidAt) return { key: 'paid', label: '완납' };
+    var over = diffDays(t, parseDate(inv.due));
+    if (over > 0) return { key: 'overdue', over: over, label: '연체 D+' + over };
+    return { key: 'waiting', left: -over, label: '입금대기' };
+  }
+
+  /* ---------- state ---------- */
+  var clients = {};
+  var invoices = [];
+  var filter = 'all';
+
+  function loadState() {
+    clients = {}; invoices = [];
+    store.keys().forEach(function (k) {
+      if (k.indexOf(CLI_P) === 0) {
+        try { var c = JSON.parse(store.get(k)); if (c && c.id) clients[c.id] = c; } catch (e) {}
+      } else if (k.indexOf(INV_P) === 0) {
+        try { var v = JSON.parse(store.get(k)); if (v && v.id) invoices.push(v); } catch (e) {}
+      }
+    });
+  }
+  function saveInvoice(inv) { store.set(INV_P + inv.id, JSON.stringify(inv)); }
+  function saveClient(c) { store.set(CLI_P + c.id, JSON.stringify(c)); }
+
+  function writeSeed() {
+    var t = todayD();
+    var first = new Date(t.getFullYear(), t.getMonth(), 1);
+    function issued(off) { var d = addDays(t, off); return toStr(d < first ? first : d); }
+    var cs = [
+      { id: 'cli-moa', name: '스튜디오 모아', bizNo: '214-88-01234' },
+      { id: 'cli-eden', name: '카페 이든', bizNo: '479-28-03157' },
+      { id: 'cli-bloom', name: '주식회사 블룸커머스', bizNo: '514-87-04567' },
+      { id: 'cli-forest', name: '동네책방 숲', bizNo: '318-82-06789' }
+    ];
+    var byId = {};
+    cs.forEach(function (c) { byId[c.id] = c; store.set(CLI_P + c.id, JSON.stringify(c)); });
+    var rows = [
+      { id: 'inv-001', clientId: 'cli-moa', item: '브랜드 로고·명함 디자인', supply: 1800000, taxType: 'vat', issuedAt: issued(-20), due: toStr(addDays(t, -5)), paidAt: toStr(addDays(t, -7)) },
+      { id: 'inv-002', clientId: 'cli-eden', item: '신규 메뉴 포스터·카드뉴스 5종', supply: 600000, taxType: 'wht', issuedAt: issued(-13), due: toStr(addDays(t, 5)), paidAt: null },
+      { id: 'inv-003', clientId: 'cli-bloom', item: '제품 상세페이지 2종', supply: 2400000, taxType: 'vat', issuedAt: issued(-19), due: toStr(addDays(t, -9)), paidAt: null },
+      { id: 'inv-004', clientId: 'cli-forest', item: '신간 북트레일러 영상 제작', supply: 1200000, taxType: 'exempt', issuedAt: issued(-18), due: toStr(addDays(t, -2)), paidAt: toStr(addDays(t, -3)) },
+      { id: 'inv-005', clientId: 'cli-moa', item: '유튜브 쇼츠 편집 10편', supply: 1500000, taxType: 'vat', issuedAt: issued(-16), due: toStr(addDays(t, -11)), paidAt: null }
+    ];
+    var counts = {};
+    rows.forEach(function (r) {
+      var ym = r.issuedAt.slice(0, 7);
+      counts[ym] = (counts[ym] || 0) + 1;
+      var inv = {
+        id: r.id, no: ym + '-' + String(counts[ym]).padStart(3, '0'),
+        clientId: r.clientId, clientName: byId[r.clientId].name,
+        item: r.item, supply: r.supply, taxType: r.taxType,
+        issuedAt: r.issuedAt, due: r.due, paidAt: r.paidAt
+      };
+      store.set(INV_P + inv.id, JSON.stringify(inv));
+    });
+    store.set(SEED_KEY, '1');
+  }
+  function seedIfNeeded() {
+    if (store.get(SEED_KEY) === '1') return;
+    var hasData = store.keys().some(function (k) { return k.indexOf(INV_P) === 0; });
+    if (hasData) { store.set(SEED_KEY, '1'); return; }
+    writeSeed();
+  }
+  function reseed() {
+    store.keys().filter(function (k) { return k.indexOf('cg1.') === 0; }).forEach(function (k) { store.del(k); });
+    writeSeed();
+    loadState();
+    filter = 'all';
+    renderAll();
+  }
+
+  /* ---------- render ---------- */
+  function setHTML(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
+
+  function renderDash() {
+    var t = todayD();
+    var ym = t.getFullYear() + '-' + pad2(t.getMonth() + 1);
+    var monthTotal = 0, paidMonth = 0, outstanding = 0, overdueCount = 0;
+    invoices.forEach(function (inv) {
+      var c = calcInvoice(inv);
+      var s = statusOf(inv, t);
+      if (String(inv.issuedAt || '').slice(0, 7) === ym) monthTotal += c.total;
+      if (inv.paidAt && String(inv.paidAt).slice(0, 7) === ym) paidMonth += c.net;
+      if (s.key !== 'paid') outstanding += c.net;
+      if (s.key === 'overdue') overdueCount++;
+    });
+    setHTML('dOut', comma(outstanding) + '<span class="unit">원</span>');
+    setHTML('dTotal', comma(monthTotal) + '<span class="unit">원</span>');
+    setHTML('dPaid', comma(paidMonth) + '<span class="unit">원</span>');
+    setHTML('dOver', String(overdueCount) + '<span class="unit">건</span>');
+    var outEl = document.getElementById('dOut'); if (outEl) outEl.classList.toggle('zero', outstanding === 0);
+    var overEl = document.getElementById('dOver'); if (overEl) overEl.classList.toggle('zero', overdueCount === 0);
+    var note = document.getElementById('dashNote');
+    if (note) note.textContent = '이번 달은 ' + (t.getMonth() + 1) + '월 발행·입금분 기준 · 입금 완료액과 미수금은 원천징수 차감 후 실수령액 기준이에요.';
+  }
+
+  function countsByStatus(t) {
+    var c = { all: invoices.length, overdue: 0, waiting: 0, paid: 0 };
+    invoices.forEach(function (inv) { c[statusOf(inv, t).key]++; });
+    return c;
+  }
+  function renderTabs() {
+    var c = countsByStatus(todayD());
+    var box = document.getElementById('tabs');
+    if (!box) return;
+    box.innerHTML = FILTERS.map(function (f) {
+      return '<button type="button" class="tab" role="tab" aria-selected="' + (filter === f.key ? 'true' : 'false') + '" data-f="' + f.key + '">' + f.label + ' <span class="n">' + c[f.key] + '</span></button>';
+    }).join('');
+  }
+
+  function sortInvoices(list, t) {
+    var rank = { overdue: 0, waiting: 1, paid: 2 };
+    return list.map(function (inv) { return { inv: inv, s: statusOf(inv, t) }; }).sort(function (a, b) {
+      var ra = rank[a.s.key], rb = rank[b.s.key];
+      if (ra !== rb) return ra - rb;
+      if (a.s.key === 'paid') {
+        var pa = a.inv.paidAt || '', pb = b.inv.paidAt || '';
+        if (pa !== pb) return pb.localeCompare(pa);
+        return String(b.inv.issuedAt || '').localeCompare(String(a.inv.issuedAt || ''));
+      }
+      var d = String(a.inv.due || '').localeCompare(String(b.inv.due || ''));
+      if (d !== 0) return d;
+      return String(a.inv.issuedAt || '').localeCompare(String(b.inv.issuedAt || ''));
+    });
+  }
+
+  function invoiceCard(inv, s) {
+    var c = calcInvoice(inv);
+    var tagCls, tagTxt, dueTxt;
+    if (s.key === 'paid') {
+      tagCls = 'paid'; tagTxt = '완납';
+      dueTxt = fmtShort(inv.paidAt) + ' 입금';
+    } else if (s.key === 'overdue') {
+      tagCls = 'overdue'; tagTxt = '연체 D+' + s.over;
+      dueTxt = '기한 ' + fmtDot(inv.due) + ' · ' + s.over + '일 지남';
+    } else {
+      tagCls = 'waiting'; tagTxt = s.left === 0 ? '오늘 기한' : '입금대기';
+      dueTxt = '기한 ' + fmtDot(inv.due) + (s.left === 0 ? ' · 오늘' : ' · D-' + s.left);
+    }
+    var amtSub = inv.taxType === 'wht' ? '<div class="amt-sub">실수령 ' + won(c.net) + '</div>' : '';
+    var actions;
+    if (s.key === 'paid') {
+      actions = '<div class="inv-actions single">'
+        + '<span class="paid-note"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>입금 완료</span>'
+        + '<button type="button" class="abtn" data-act="view" data-id="' + esc(inv.id) + '">청구서 보기</button>'
+        + '</div>';
+    } else {
+      actions = '<div class="inv-actions">'
+        + '<button type="button" class="abtn" data-act="pay" data-id="' + esc(inv.id) + '">입금 확인</button>'
+        + '<button type="button" class="abtn" data-act="dun" data-id="' + esc(inv.id) + '">독촉 문구</button>'
+        + '<button type="button" class="abtn" data-act="view" data-id="' + esc(inv.id) + '">청구서 보기</button>'
+        + '</div>';
+    }
+    return '<article class="card inv" data-id="' + esc(inv.id) + '">'
+      + '<div class="inv-head">'
+      + '<div class="inv-title"><h3 class="inv-client">' + esc(inv.clientName) + '</h3><span class="tag ' + tagCls + '"><i class="dot"></i>' + tagTxt + '</span></div>'
+      + '<div class="inv-money"><div class="amt">' + comma(c.total) + '<span class="unit">원</span></div>' + amtSub + '</div>'
+      + '</div>'
+      + '<p class="inv-meta"><span>' + esc(inv.item) + '</span><span>·</span><span>' + dueTxt + '</span></p>'
+      + actions
+      + '</article>';
+  }
+
+  function renderList() {
+    var t = todayD();
+    var listEl = document.getElementById('list');
+    if (!listEl) return;
+    var items = sortInvoices(invoices, t).filter(function (x) { return filter === 'all' ? true : x.s.key === filter; });
+    if (items.length === 0) {
+      var msg = filter === 'overdue' ? '연체된 청구가 없어요.'
+        : filter === 'waiting' ? '입금을 기다리는 청구가 없어요.'
+        : filter === 'paid' ? '완납된 청구가 없어요.'
+        : '아직 등록된 청구가 없어요. 새 청구로 첫 청구서를 만들어 보세요.';
+      listEl.innerHTML = '<div class="empty">' + msg + '</div>';
+      return;
+    }
+    listEl.innerHTML = items.map(function (x) { return invoiceCard(x.inv, x.s); }).join('');
+  }
+
+  function renderAll() { renderDash(); renderTabs(); renderList(); }
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function hideToast() {
+    var el = document.getElementById('toast');
+    if (el) el.hidden = true;
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+  }
+  function showToast(msg, action) {
+    var el = document.getElementById('toast');
+    var msgEl = document.getElementById('toastMsg');
+    var actEl = document.getElementById('toastAct');
+    if (!el || !msgEl || !actEl) return;
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    msgEl.textContent = msg;
+    if (action) {
+      actEl.hidden = false;
+      actEl.textContent = action.label;
+      actEl.onclick = function () { hideToast(); if (action.fn) action.fn(); };
+    } else {
+      actEl.hidden = true;
+      actEl.onclick = null;
+    }
+    el.hidden = false;
+    toastTimer = setTimeout(hideToast, action ? 6000 : 2400);
+  }
+
+  /* ---------- clipboard ---------- */
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0'; ta.style.fontSize = '16px';
+      document.body.appendChild(ta);
+      ta.focus();
+      try { ta.select(); ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      try { if (ok && window.getSelection) window.getSelection().removeAllRanges(); } catch (e) {}
+      return ok;
+    } catch (e) { return false; }
+  }
+  function selectElementText(el) {
+    try {
+      var sel = window.getSelection ? window.getSelection() : null;
+      if (!sel) return;
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+  }
+  function copyText(text, selectEl, cb) {
+    var ok = legacyCopy(text);
+    if (!ok && selectEl) selectElementText(selectEl);
+    cb(ok);
+  }
+
+  /* ---------- sheet ---------- */
+  var sheetOpen = false;
+  var lastFocus = null;
+  var currentDun = null;
+
+  function openSheet(opts) {
+    var ov = document.getElementById('overlay');
+    var title = document.getElementById('sheetTitle');
+    var sub = document.getElementById('sheetSub');
+    var body = document.getElementById('sheetBody');
+    var foot = document.getElementById('sheetFoot');
+    if (!ov || !title || !sub || !body || !foot) return;
+    title.textContent = opts.title || '';
+    if (opts.sub) { sub.textContent = opts.sub; sub.hidden = false; } else { sub.textContent = ''; sub.hidden = true; }
+    body.innerHTML = opts.body || '';
+    foot.innerHTML = opts.foot || '';
+    foot.className = 'sheet-foot' + (opts.stack ? ' stack' : '');
+    if (!sheetOpen) lastFocus = document.activeElement;
+    ov.hidden = false; sheetOpen = true;
+    document.documentElement.classList.add('sheet-open');
+    body.scrollTop = 0;
+    if (opts.onMount) opts.onMount(body, foot);
+    var sh = document.getElementById('sheet');
+    if (sh) { try { sh.focus({ preventScroll: true }); } catch (e) { try { sh.focus(); } catch (e2) {} } }
+  }
+  function closeSheet() {
+    var ov = document.getElementById('overlay');
+    if (!sheetOpen || !ov) return;
+    ov.hidden = true; sheetOpen = false;
+    document.documentElement.classList.remove('sheet-open');
+    var body = document.getElementById('sheetBody'); if (body) body.innerHTML = '';
+    var foot = document.getElementById('sheetFoot'); if (foot) foot.innerHTML = '';
+    currentDun = null;
+    if (lastFocus && typeof lastFocus.focus === 'function') { try { lastFocus.focus(); } catch (e) {} }
+    lastFocus = null;
+  }
+
+  /* ---------- actions ---------- */
+  function payInvoice(inv) {
+    var id = inv.id;
+    var c = calcInvoice(inv);
+    var prev = inv.paidAt;
+    inv.paidAt = toStr(todayD());
+    saveInvoice(inv);
+    renderAll();
+    showToast(inv.clientName + ' 완납 처리했어요 · 미수금에서 ' + won(c.net) + ' 차감', {
+      label: '되돌리기',
+      fn: function () {
+        var cur = null;
+        invoices.forEach(function (x) { if (x.id === id) cur = x; });
+        if (!cur) return;
+        cur.paidAt = prev;
+        saveInvoice(cur);
+        renderAll();
+        showToast('완납 처리를 되돌렸어요');
+      }
+    });
+  }
+
+  /* dunning texts */
+  function buildDunTexts(inv, s) {
+    var c = calcInvoice(inv);
+    var t = todayD();
+    var name = inv.clientName;
+    var item = inv.item;
+    var amt = won(c.net);
+    var dueLong = fmtLong(inv.due);
+    var over = s.over || 0;
+    var left = s.left || 0;
+    var replyBy = fmtLong(toStr(addDays(t, 2)));
+    var finalBy = fmtLong(toStr(addDays(t, 3)));
+    var intro = '안녕하세요, ' + name + ' 담당님.';
+    var soft, polite, final;
+    if (over > 0) {
+      soft = intro + '\n' + item + ' 관련 청구서(' + amt + ') 입금이 아직 확인되지 않아 가볍게 여쭤봐요.\n'
+        + '입금 기한(' + dueLong + ')이 지나 오늘 기준 ' + over + '일 지났어요.\n'
+        + '바쁘신 중에 번거롭게 해서 죄송해요. 편하실 때 입금 계좌 한 번만 확인 부탁드려요. 감사합니다!';
+      polite = intro + '\n' + item + ' 건 청구서(' + amt + ')가 입금 기한(' + dueLong + ') 대비 오늘 기준 ' + over + '일 지나 다시 안내드립니다.\n'
+        + '혹시 확인이 필요한 부분이 있으시면 편하게 말씀해 주세요.\n'
+        + '가능하시면 ' + replyBy + '까지 입금 부탁드리고, 입금 후 회신 주시면 바로 확인해 드리겠습니다. 감사합니다.';
+      final = intro + '\n' + item + ' 건 청구서(' + amt + ')가 입금 기한(' + dueLong + ') 대비 오늘 기준 ' + over + '일 지나 마지막으로 안내드립니다.\n'
+        + finalBy + '까지 입금이 확인되지 않으면 부득이하게 거래처 등록을 일시 중지하고 다음 단계 절차를 진행해야 할 수 있어요.\n'
+        + '입금이 어려우시거나 확인이 필요한 부분이 있다면 ' + finalBy + ' 전까지 꼭 회신 부탁드립니다.';
+    } else {
+      var duePhrase = left > 0 ? '입금 기한은 ' + dueLong + '이고, 오늘 기준 ' + left + '일 남았어요.' : '오늘이 입금 기한(' + dueLong + ')이에요.';
+      soft = intro + '\n' + item + ' 건으로 보내드린 청구서(' + amt + ') 입금 안내드려요.\n'
+        + duePhrase + '\n'
+        + '확인하시고 편하실 때 입금해 주시면 돼요. 감사합니다!';
+      polite = intro + '\n' + item + ' 건 청구서(' + amt + ') 입금 기한이 ' + dueLong + '입니다.\n'
+        + '기한 내 입금 부탁드리며, 확인이 필요하신 부분이 있으면 편하게 말씀해 주세요. 감사합니다.';
+      final = intro + '\n' + item + ' 건 청구서(' + amt + ') 입금 기한은 ' + dueLong + '입니다.\n'
+        + '기한 내 입금이 확인되지 않으면 다음 단계 안내를 드려야 할 수 있어요. 확인이 필요하신 부분이 있으면 편하게 말씀해 주세요. 감사합니다.';
+    }
+    return { soft: soft, polite: polite, final: final };
+  }
+
+  function dunTagInfo(s) {
+    if (s.key === 'overdue') return { cls: 'overdue', txt: '연체 D+' + s.over };
+    if (s.key === 'paid') return { cls: 'paid', txt: '완납' };
+    return { cls: 'waiting', txt: s.left === 0 ? '오늘 기한' : '입금대기' };
+  }
+
+  function openDun(inv) {
+    var s = statusOf(inv);
+    var onset = (s.key === 'overdue' && s.over >= 14) ? 'final' : (s.key === 'overdue' ? 'polite' : 'soft');
+    currentDun = { invId: inv.id, stage: onset };
+    renderDunSheet();
+  }
+
+  function renderDunSheet() {
+    if (!currentDun) return;
+    var inv = null;
+    invoices.forEach(function (x) { if (x.id === currentDun.invId) inv = x; });
+    if (!inv) return;
+    var s = statusOf(inv);
+    var c = calcInvoice(inv);
+    var texts = buildDunTexts(inv, s);
+    currentDun.texts = texts;
+    var stage = currentDun.stage;
+    var st = STAGES[0];
+    STAGES.forEach(function (x) { if (x.key === stage) st = x; });
+    var tag = dunTagInfo(s);
+    var dueLine = s.key === 'overdue'
+      ? '기한 ' + fmtLong(inv.due) + ' · ' + s.over + '일 지남'
+      : '기한 ' + fmtLong(inv.due) + (s.left === 0 ? ' · 오늘' : ' · D-' + s.left);
+    var note = inv.taxType === 'wht'
+      ? '3.3% 원천징수 후 실수령액 ' + won(c.net) + ' 기준 문구예요.'
+      : inv.taxType === 'vat'
+        ? '부가세 포함 청구 합계 ' + won(c.total) + ' 기준 문구예요.'
+        : '면세 청구 금액 ' + won(c.total) + ' 기준 문구예요.';
+    var body = ''
+      + '<div class="dun-ctx"><span class="tag ' + tag.cls + '"><i class="dot"></i>' + tag.txt + '</span><span>' + esc(inv.clientName) + ' · ' + esc(inv.item) + '</span></div>'
+      + '<div class="dun-ctx">' + dueLine + ' · 청구 합계 ' + won(c.total) + '</div>'
+      + '<div class="stages" role="group" aria-label="독촉 단계">'
+      + STAGES.map(function (x) {
+          var on = stage === x.key;
+          return '<button type="button" class="seg-btn' + (on ? ' on' : '') + '" data-stage="' + x.key + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + x.name + '</button>';
+        }).join('')
+      + '</div>'
+      + '<p class="stage-desc">' + st.desc + '</p>'
+      + '<div class="bubble" id="dunBubble" tabindex="0">' + esc(texts[stage]) + '</div>'
+      + '<p class="dun-note">' + note + ' 복사해서 카톡에 붙여넣어 보내세요.</p>';
+    var subTxt = inv.clientName + ' · ' + won(c.net) + ' · ' + (s.key === 'overdue' ? '연체 ' + s.over + '일째' : (s.left === 0 ? '오늘 기한' : '입금대기'));
+    openSheet({
+      title: '카톡 독촉 문구',
+      sub: subTxt,
+      body: body,
+      foot: '<button type="button" class="btn key" id="btnCopyDun">이 문구 복사</button>',
+      onMount: function (bodyEl, footEl) {
+        bodyEl.querySelectorAll('[data-stage]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!currentDun) return;
+            currentDun.stage = btn.getAttribute('data-stage');
+            renderDunSheet();
+          });
+        });
+        var cp = footEl.querySelector('#btnCopyDun');
+        if (cp) cp.addEventListener('click', function () {
+          var bubbleEl = bodyEl.querySelector('#dunBubble');
+          copyText(texts[stage], bubbleEl, function (ok) {
+            if (ok) {
+              cp.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>복사됐어요';
+              setTimeout(function () {
+                if (cp && cp.isConnected) cp.textContent = '이 문구 복사';
+              }, 1800);
+            } else {
+              cp.textContent = '길게 눌러 복사';
+              if (bubbleEl) { try { bubbleEl.focus({ preventScroll: true }); } catch (e) { try { bubbleEl.focus(); } catch (e2) {} } selectElementText(bubbleEl); }
+              showToast('문구를 선택해 뒀어요. 길게 눌러 복사해 주세요.');
+            }
+          });
+        });
+      }
+    });
+  }
+
+  /* invoice preview */
+  function docText(inv) {
+    var c = calcInvoice(inv);
+    var cl = clients[inv.clientId];
+    var lines = [];
+    lines.push('[청구서] No. ' + (inv.no || ''));
+    lines.push('공급받는자: ' + inv.clientName + (cl && cl.bizNo ? ' (사업자 ' + cl.bizNo + ')' : ''));
+    lines.push('공급자: ' + SUPPLIER.name + ' (사업자 ' + SUPPLIER.bizNo + ')');
+    lines.push('발행일: ' + fmtLong(inv.issuedAt));
+    lines.push('입금 기한: ' + fmtLong(inv.due));
+    lines.push('');
+    lines.push('품목: ' + inv.item + ' × 1');
+    lines.push('공급가액: ' + won(c.supply));
+    if (c.taxType === 'wht') {
+      lines.push('원천징수 (3.3%): ' + won(c.tax));
+      lines.push('청구 합계: ' + won(c.total));
+      lines.push('실수령액 (원천징수 차감 후): ' + won(c.net));
+    } else {
+      lines.push(c.taxLabel + ': ' + won(c.tax));
+      lines.push('청구 합계: ' + won(c.total));
+      lines.push('실수령액: ' + won(c.net));
+    }
+    lines.push('입금 계좌: ' + SUPPLIER.bank + ' (' + SUPPLIER.holder + ')');
+    return lines.join('\n');
+  }
+
+  function openDoc(inv) {
+    var c = calcInvoice(inv);
+    var s = statusOf(inv);
+    var cl = clients[inv.clientId];
+    var biz = cl && cl.bizNo ? '사업자 ' + esc(cl.bizNo) : '사업자번호 미입력';
+    var tag = dunTagInfo(s);
+    var sumRows = '';
+    sumRows += '<div class="doc-sum"><span>공급가액</span><span>' + won(c.supply) + '</span></div>';
+    if (c.taxType === 'wht') {
+      sumRows += '<div class="doc-sum"><span>' + c.taxLabel + '</span><span>−' + won(c.tax) + '</span></div>';
+      sumRows += '<div class="doc-sum total"><span>청구 합계</span><span>' + won(c.total) + '</span></div>';
+      sumRows += '<div class="doc-sum"><span>실수령액 (원천징수 차감 후)</span><span>' + won(c.net) + '</span></div>';
+    } else {
+      sumRows += '<div class="doc-sum"><span>' + c.taxLabel + '</span><span>' + won(c.tax) + '</span></div>';
+      sumRows += '<div class="doc-sum total"><span>청구 합계</span><span>' + won(c.total) + '</span></div>';
+      sumRows += '<div class="doc-sum"><span>실수령액</span><span>' + won(c.net) + '</span></div>';
+    }
+    var body = ''
+      + '<div class="doc">'
+      + '<div class="doc-head">'
+      + '<div><div class="doc-title">청구서</div><div class="doc-no">No. ' + esc(inv.no || '') + '</div></div>'
+      + '<span class="tag ' + tag.cls + '"><i class="dot"></i>' + tag.txt + '</span>'
+      + '</div>'
+      + '<div class="doc-parties">'
+      + '<div><div class="doc-k">공급받는자</div><div class="doc-v strong">' + esc(inv.clientName) + '</div><div class="doc-v small">' + biz + '</div></div>'
+      + '<div><div class="doc-k">공급자</div><div class="doc-v strong">' + esc(SUPPLIER.name) + '</div><div class="doc-v small">사업자 ' + esc(SUPPLIER.bizNo) + '</div></div>'
+      + '</div>'
+      + '<div class="doc-dates"><span>발행일 ' + fmtLong(inv.issuedAt) + '</span><span>입금 기한 ' + fmtLong(inv.due) + '</span></div>'
+      + '<div class="doc-table">'
+      + '<div class="doc-tr head"><span>품목</span><span class="num">수량</span><span class="num">금액</span></div>'
+      + '<div class="doc-tr"><span>' + esc(inv.item) + '</span><span class="num">1</span><span class="num">' + won(c.supply) + '</span></div>'
+      + '</div>'
+      + '<div class="doc-sums">' + sumRows + '</div>'
+      + '<div class="doc-acct"><div class="doc-k">입금 계좌</div><div class="doc-v strong">' + esc(SUPPLIER.bank) + '</div><div class="doc-v small">예금주 ' + esc(SUPPLIER.holder) + '</div></div>'
+      + '<p class="doc-sign">위 금액을 청구합니다. · ' + fmtShort(inv.issuedAt) + '</p>'
+      + '</div>';
+    openSheet({
+      title: '청구서 미리보기',
+      sub: inv.clientName + ' · ' + won(c.total),
+      body: body,
+      foot: '<button type="button" class="btn" id="btnCopyDoc">내용 복사</button><button type="button" class="btn key" id="btnDocClose">닫기</button>',
+      onMount: function (bodyEl, footEl) {
+        var cp = footEl.querySelector('#btnCopyDoc');
+        var cl2 = footEl.querySelector('#btnDocClose');
+        if (cl2) cl2.addEventListener('click', closeSheet);
+        if (cp) cp.addEventListener('click', function () {
+          var docEl = bodyEl.querySelector('.doc');
+          copyText(docText(inv), docEl, function (ok) {
+            if (ok) {
+              cp.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>복사됐어요';
+              setTimeout(function () { if (cp && cp.isConnected) cp.textContent = '내용 복사'; }, 1800);
+            } else {
+              cp.textContent = '길게 눌러 복사';
+              showToast('청구서 내용을 선택해 뒀어요. 길게 눌러 복사해 주세요.');
+            }
+          });
+        });
+      }
+    });
+  }
+
+  /* new invoice */
+  function openNew() {
+    var defDue = toStr(addDays(todayD(), 14));
+    var segBtns = ['vat', 'wht', 'exempt'].map(function (k) {
+      return '<button type="button" class="seg-btn' + (k === 'vat' ? ' on' : '') + '" data-tax="' + k + '" aria-pressed="' + (k === 'vat' ? 'true' : 'false') + '">' + TAX[k].pill + '</button>';
+    }).join('');
+    var body = ''
+      + '<div class="field"><label class="lbl" for="fName">거래처명</label><input class="input" id="fName" type="text" autocomplete="off" maxlength="30" placeholder="예: 스튜디오 모아"></div>'
+      + '<div class="field"><label class="lbl" for="fItem">품목</label><input class="input" id="fItem" type="text" autocomplete="off" maxlength="40" placeholder="예: 브랜드 로고 디자인"></div>'
+      + '<div class="field"><label class="lbl" for="fSupply">공급가액</label><div class="money-input"><input class="input" id="fSupply" type="text" inputmode="numeric" autocomplete="off" placeholder="0"><span class="suffix">원</span></div></div>'
+      + '<div class="field"><span class="lbl" id="taxLbl">세금 유형</span><div class="seg" role="group" aria-labelledby="taxLbl">' + segBtns + '</div><p class="hint" id="taxHint">' + TAX.vat.hint + '</p></div>'
+      + '<div class="field"><label class="lbl" for="fDue">입금 기한</label><input class="input" id="fDue" type="date" value="' + defDue + '">'
+      + '<div class="quick" role="group" aria-label="입금 기한 빠른 선택"><button type="button" class="chip" data-quick="7">7일 후</button><button type="button" class="chip on" data-quick="14">14일 후</button><button type="button" class="chip" data-quick="30">30일 후</button></div></div>'
+      + '<div class="calc" aria-live="polite">'
+      + '<div class="calc-row"><span>공급가액</span><span id="cSupply">0원</span></div>'
+      + '<div class="calc-row"><span id="cTaxLbl">부가세 (10%)</span><span id="cTax">0원</span></div>'
+      + '<div class="calc-row total"><span>청구 합계</span><span id="cTotal">0원</span></div>'
+      + '<div class="calc-row net"><span>실수령액</span><span id="cNet">0원</span></div>'
+      + '</div>';
+    var tax = 'vat';
+    openSheet({
+      title: '새 청구 등록',
+      sub: '견적·청구서를 만들면 목록과 미수금에 바로 반영돼요.',
+      body: body,
+      stack: true,
+      foot: '<p class="form-err" id="formErr" hidden></p><button type="button" class="btn key full" id="btnAdd">청구 등록하기</button>',
+      onMount: function (bodyEl, footEl) {
+        var fName = bodyEl.querySelector('#fName');
+        var fItem = bodyEl.querySelector('#fItem');
+        var fSupply = bodyEl.querySelector('#fSupply');
+        var fDue = bodyEl.querySelector('#fDue');
+        var errEl = footEl.querySelector('#formErr');
+        function digits() { return fSupply.value.replace(/[^\d]/g, '').slice(0, 9); }
+        function recalc() {
+          var sup = parseInt(digits() || '0', 10) || 0;
+          var c = calcInvoice({ supply: sup, taxType: tax });
+          bodyEl.querySelector('#cSupply').textContent = won(c.supply);
+          bodyEl.querySelector('#cTaxLbl').textContent = c.taxLabel;
+          bodyEl.querySelector('#cTax').textContent = (tax === 'wht' && c.tax > 0) ? '−' + won(c.tax) : won(c.tax);
+          bodyEl.querySelector('#cTotal').textContent = won(c.total);
+          bodyEl.querySelector('#cNet').textContent = won(c.net);
+        }
+        fName.addEventListener('input', function () { fName.classList.remove('invalid'); errEl.hidden = true; });
+        fItem.addEventListener('input', function () { fItem.classList.remove('invalid'); errEl.hidden = true; });
+        fSupply.addEventListener('input', function () {
+          var d = digits();
+          fSupply.value = d ? comma(parseInt(d, 10)) : '';
+          fSupply.classList.remove('invalid');
+          errEl.hidden = true;
+          recalc();
+        });
+        fDue.addEventListener('input', function () {
+          fDue.classList.remove('invalid');
+          errEl.hidden = true;
+          bodyEl.querySelectorAll('[data-quick]').forEach(function (ch) { ch.classList.remove('on'); });
+        });
+        bodyEl.querySelectorAll('[data-tax]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            tax = btn.getAttribute('data-tax');
+            bodyEl.querySelectorAll('[data-tax]').forEach(function (b) {
+              var on = b.getAttribute('data-tax') === tax;
+              b.classList.toggle('on', on);
+              b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            bodyEl.querySelector('#taxHint').textContent = TAX[tax].hint;
+            recalc();
+          });
+        });
+        bodyEl.querySelectorAll('[data-quick]').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            var n = parseInt(chip.getAttribute('data-quick'), 10);
+            fDue.value = toStr(addDays(todayD(), n));
+            fDue.classList.remove('invalid');
+            bodyEl.querySelectorAll('[data-quick]').forEach(function (ch) { ch.classList.toggle('on', ch === chip); });
+          });
+        });
+        function showErr(msg, field) {
+          errEl.textContent = msg;
+          errEl.hidden = false;
+          if (field) { field.classList.add('invalid'); try { field.focus(); } catch (e) {} }
+        }
+        footEl.querySelector('#btnAdd').addEventListener('click', function () {
+          var name = fName.value.trim().replace(/\s+/g, ' ');
+          var item = fItem.value.trim().replace(/\s+/g, ' ');
+          var sup = parseInt(digits() || '0', 10) || 0;
+          var due = fDue.value;
+          if (!name) { showErr('거래처명을 입력해 주세요.', fName); return; }
+          if (!item) { showErr('품목을 입력해 주세요.', fItem); return; }
+          if (!(sup > 0)) { showErr('공급가액을 1원 이상 숫자로 입력해 주세요.', fSupply); return; }
+          if (!due) { showErr('입금 기한을 선택해 주세요.', fDue); return; }
+          errEl.hidden = true;
+
+          var client = null;
+          Object.keys(clients).forEach(function (k) { if (!client && clients[k].name === name) client = clients[k]; });
+          if (!client) {
+            client = { id: 'cli-' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), name: name, bizNo: '' };
+            clients[client.id] = client;
+            saveClient(client);
+          }
+          var t = todayD();
+          var ym = t.getFullYear() + '-' + pad2(t.getMonth() + 1);
+          var n = 0;
+          invoices.forEach(function (x) { if (String(x.issuedAt || '').slice(0, 7) === ym) n++; });
+          var inv = {
+            id: 'inv-' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36),
+            no: ym + '-' + String(n + 1).padStart(3, '0'),
+            clientId: client.id, clientName: client.name,
+            item: item, supply: sup, taxType: tax,
+            issuedAt: toStr(t), due: due, paidAt: null
+          };
+          invoices.push(inv);
+          saveInvoice(inv);
+          filter = 'all';
+          closeSheet();
+          renderAll();
+          var c = calcInvoice(inv);
+          showToast(name + ' 청구를 등록했어요 · ' + won(c.total) + (inv.taxType === 'wht' ? ' (실수령 ' + won(c.net) + ')' : ''), {
+            label: '되돌리기',
+            fn: function () {
+              store.del(INV_P + inv.id);
+              var idx = -1;
+              invoices.forEach(function (x, i) { if (x.id === inv.id) idx = i; });
+              if (idx >= 0) invoices.splice(idx, 1);
+              renderAll();
+              showToast('등록을 취소했어요');
+            }
+          });
+        });
+        recalc();
+      }
+    });
+  }
+
+  /* ---------- events ---------- */
+  document.getElementById('btnNew').addEventListener('click', openNew);
+  document.getElementById('sheetClose').addEventListener('click', closeSheet);
+  document.getElementById('overlay').addEventListener('click', function (e) { if (e.target === this) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
+
+  document.getElementById('tabs').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-f]') : null;
+    if (!btn) return;
+    filter = btn.getAttribute('data-f');
+    renderTabs();
+    renderList();
+  });
+
+  document.getElementById('list').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    var inv = null;
+    invoices.forEach(function (x) { if (x.id === id) inv = x; });
+    if (!inv) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'pay') payInvoice(inv);
+    else if (act === 'dun') openDun(inv);
+    else if (act === 'view') openDoc(inv);
+  });
+
+  var btnReset = document.getElementById('btnReset');
+  var resetTimer = null;
+  btnReset.addEventListener('click', function () {
+    if (btnReset.classList.contains('armed')) {
+      if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+      btnReset.classList.remove('armed');
+      btnReset.textContent = '예시 데이터로 되돌리기';
+      closeSheet();
+      reseed();
+      showToast('예시 데이터로 되돌렸어요');
+    } else {
+      btnReset.classList.add('armed');
+      btnReset.textContent = '한 번 더 누르면 초기화돼요';
+      resetTimer = setTimeout(function () {
+        btnReset.classList.remove('armed');
+        btnReset.textContent = '예시 데이터로 되돌리기';
+        resetTimer = null;
+      }, 3500);
+    }
+  });
+
+  /* ---------- init ---------- */
+  seedIfNeeded();
+  loadState();
+  renderAll();
+})();
+</script>
+</body>
+</html>
