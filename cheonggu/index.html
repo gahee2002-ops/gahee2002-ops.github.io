@@ -657,6 +657,203 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
 .saved-bar .glyph { width: 17px; height: 17px; flex: none; stroke-width: 2.4; }
 .saved-bar span { flex: 1 1 auto; min-width: 0; }
 .saved-undo { flex: none; min-height: 36px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: transparent; color: inherit; font-size: 12.5px; font-weight: 800; text-decoration: underline; white-space: nowrap; }
+
+/* ============ v3 readability upgrade ============ */
+.stat-label .sn { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 99px; background: var(--fill); font-size: 10.5px; font-weight: 700; color: var(--quiet); vertical-align: 1px; white-space: nowrap; }
+.sum-tip { grid-column: 1 / -1; margin-top: 10px; font-size: 11.5px; color: var(--quiet); line-height: 1.4; }
+
+/* shared toolbar: search + sort + chips */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.search-box { position: relative; flex: 1 1 200px; min-width: 0; }
+.search-box > .glyph { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--faint); pointer-events: none; }
+.search-in { width: 100%; height: 46px; padding: 0 40px 0 40px; border: 0; border-radius: var(--r-pill); background: var(--card); color: var(--text); font-size: 15px; appearance: none; -webkit-appearance: none; }
+.search-in::placeholder { color: var(--faint); }
+.search-in:focus { outline: none; box-shadow: inset 0 0 0 2px var(--key); }
+.search-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--fill); color: var(--quiet); display: grid; place-items: center; }
+.search-clear .glyph { width: 15px; height: 15px; }
+.sel-wrap { position: relative; flex: none; }
+.sort-sel { height: 46px; padding: 0 34px 0 15px; border: 0; border-radius: var(--r-pill); background: var(--card); color: var(--text); font-size: 13.5px; font-weight: 600; appearance: none; -webkit-appearance: none; }
+.sort-sel:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+.sel-wrap > .glyph { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--quiet); pointer-events: none; }
+.fchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 2px; max-width: 100%; }
+.fchip { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 42px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: var(--card); color: var(--text); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.fchip .n { font-size: 12.5px; font-weight: 700; opacity: .55; }
+.fchip.on { background: var(--key); color: var(--on-key); }
+.fchip.on .n { opacity: .72; }
+.result-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 2px 0; font-size: 12.5px; color: var(--quiet); }
+.result-line strong { color: var(--text); font-weight: 800; }
+.clear-link { flex: none; min-height: 32px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--text); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.empty-cta { margin-top: 10px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-pill); background: var(--key); color: var(--on-key); font-size: 13.5px; font-weight: 700; }
+@media (min-width: 760px) {
+  .search-box { flex: 0 1 340px; }
+}
+
+/* clients v3 */
+.cc-sum3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; padding: 16px 18px; }
+@media (min-width: 760px) { .cc-sum3 { padding: 18px 24px; } }
+.cc-stat { min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; display: flex; flex-direction: column; }
+.cc-stat .stat-label { white-space: normal; }
+.cc-stat .stat-val { margin-top: 4px; font-size: clamp(16px, 4.8vw, 21px); font-weight: 800; white-space: nowrap; letter-spacing: -.01em; }
+.cc-stat .stat-val .unit { font-size: .62em; font-weight: 700; color: var(--quiet); margin-left: 1px; }
+.cc-stat .stat-val.late { color: var(--red); }
+.cc-stat .stat-label em { font-style: normal; font-size: 11px; color: var(--faint); font-weight: 600; }
+.cc-stat:hover .stat-label { color: var(--key); }
+.cc-stat.on .stat-label { color: var(--key); font-weight: 800; }
+.cc-stat.on .stat-label::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--key); vertical-align: 1px; }
+.cc-sub-line { font-size: 12.5px; color: var(--quiet); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.cc-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; }
+.cc-ev { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: var(--r-pill); background: var(--fill); color: var(--quiet); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.cc-ev .glyph { width: 12px; height: 12px; }
+.cl-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 10px; }
+@media (min-width: 1120px) { .cl-layout { grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; } }
+.cl-list-col { min-width: 0; }
+.cl-detail { display: none; }
+@media (min-width: 1120px) {
+  .cl-detail { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px 14px; }
+  .cl-detail .cd-stats { gap: 8px; padding: 10px 12px; }
+  .cl-detail .cd-val { font-size: 13.5px; }
+}
+.cl-d-head { display: flex; align-items: center; gap: 10px; }
+.cl-d-id { min-width: 0; flex: 1 1 auto; }
+.cl-d-name { margin-top: 3px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; }
+.cl-d-sub { margin-top: 2px; font-size: 12.5px; color: var(--quiet); overflow-wrap: anywhere; }
+.cl-d-acts { display: flex; gap: 8px; }
+.cl-d-acts .btn { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 8px; font-size: 13.5px; }
+.cl-detail .cl-d-acts .glyph { width: 16px; height: 16px; }
+.cl-detail .cd-list-head { margin-top: 0; }
+.cl-detail .mini-inv { background: var(--fill); }
+
+/* billing v3 */
+.bsum { display: flex; flex-direction: column; gap: 15px; padding: 18px 16px; }
+@media (min-width: 760px) { .bsum { padding: 20px 24px; gap: 16px; } }
+.bsum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
+.bsum-grid > div { min-width: 0; }
+.bsum-val { margin-top: 4px; font-size: clamp(15px, 4.5vw, 22px); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; white-space: nowrap; }
+.bsum-val .unit { margin-left: 1px; font-size: .62em; font-weight: 700; color: var(--quiet); }
+.bsum-val.red { color: var(--red); }
+.bsum-sub { margin-top: 3px; font-size: 11.5px; color: var(--quiet); line-height: 1.35; }
+@media (min-width: 760px) { .bsum-sub { font-size: 12px; } }
+.payline { display: flex; flex-direction: column; gap: 7px; }
+.payline-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--quiet); }
+.payline-top strong { margin-left: 2px; font-size: 15px; font-weight: 800; color: var(--text); }
+.paybar { height: 8px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+.paybar > i { display: block; height: 100%; min-width: 0; border-radius: 99px; background: var(--key); transition: width 240ms ease; }
+.bsum-note { font-size: 12px; color: var(--quiet); line-height: 1.5; }
+.sec-headrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 16px 2px 8px; }
+.sec-headrow h2 { font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
+.sec-headrow span { font-size: 12px; color: var(--quiet); }
+.mstrip { display: flex; gap: 8px; overflow-x: auto; padding: 2px; margin: 0 -2px; scrollbar-width: none; }
+.mstrip::-webkit-scrollbar { display: none; }
+.mcard { flex: 1 0 auto; min-width: 132px; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 0; border-radius: 14px; background: var(--card); color: var(--text); text-align: left; box-shadow: inset 0 0 0 1px var(--line); }
+.mcard.on { background: var(--key); color: var(--on-key); box-shadow: none; }
+.mcard-m { font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+.mcard-v { font-size: 11.5px; font-weight: 600; opacity: .72; white-space: nowrap; }
+.mcard-bar { height: 4px; margin-top: 3px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+.mcard-bar > i { display: block; height: 100%; border-radius: 99px; background: var(--key); }
+.mcard.on .mcard-bar { background: color-mix(in srgb, currentColor 25%, transparent); }
+.mcard.on .mcard-bar > i { background: currentColor; }
+@media (min-width: 760px) { .mcard { flex: 0 0 auto; min-width: 168px; } }
+.inv2 { display: flex; align-items: flex-start; gap: 10px; padding: 14px 14px 12px; }
+@media (min-width: 760px) { .inv2 { gap: 14px; padding: 16px 20px 14px; } }
+.pay-sq { flex: none; width: 30px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: var(--text); }
+.pay-sq .pay-box { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--faint); display: grid; place-items: center; color: transparent; background: var(--card); }
+.pay-sq .pay-box .glyph { width: 16px; height: 16px; stroke-width: 2.8; }
+.pay-sq.on .pay-box { background: var(--green); border-color: var(--green); color: var(--card); }
+.pay-sq-t { display: none; font-size: 11px; font-weight: 700; line-height: 1.2; color: var(--quiet); text-align: center; white-space: nowrap; }
+.pay-sq.on .pay-sq-t { color: var(--green); }
+@media (min-width: 760px) { .pay-sq { width: 56px; } .pay-sq-t { display: block; } }
+.inv2-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.inv2-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+.inv2-titlerow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; min-width: 0; }
+.inv2-client { font-size: 16px; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; }
+.inv2-titlerow .tag { height: 22px; padding: 0 8px; font-size: 11.5px; }
+.inv2-money { flex: none; margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; text-align: right; }
+.inv2-amt { font-size: 20px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; }
+.inv2-amt .unit { margin-left: 2px; font-size: .62em; font-weight: 700; color: var(--quiet); }
+.inv2.is-paid .inv2-amt { color: var(--quiet); }
+.inv2-meta { font-size: 13px; color: var(--quiet); line-height: 1.45; overflow-wrap: anywhere; }
+.inv2-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.inv2-actions.single { justify-content: flex-end; }
+.inv2-actions.single .abtn2 { flex: 0 0 auto; }
+.abtn2 { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--text); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.abtn2.key-soft { background: var(--key); color: var(--on-key); }
+@media (min-width: 760px) { .abtn2 { flex: 0 0 auto; min-height: 38px; padding: 0 18px; } }
+
+/* tax v3 */
+.tsum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px 16px; }
+@media (min-width: 760px) { .tsum { padding: 20px 24px; gap: 20px; } }
+.tsum-cell { min-width: 0; }
+.tsum .stat-label { white-space: normal; }
+.tsum .stat-val { font-size: clamp(15px, 4.5vw, 20px); font-weight: 800; white-space: nowrap; letter-spacing: -.02em; }
+.tsum .stat-val .unit { margin-left: 1px; font-size: .62em; font-weight: 700; color: var(--quiet); }
+.tsum .stat-val.late { color: var(--red); }
+.tsum-sub { margin-top: 3px; font-size: 11.5px; color: var(--quiet); line-height: 1.35; }
+@media (min-width: 760px) { .tsum-sub { font-size: 12px; } }
+.tchart { display: flex; flex-direction: column; gap: 14px; padding: 18px 16px 16px; }
+@media (min-width: 760px) { .tchart { padding: 20px 24px 18px; } }
+.tc-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+.tc-title { font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
+.tc-sub { margin-top: 2px; font-size: 12px; color: var(--quiet); }
+.tc-legend { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--quiet); white-space: nowrap; }
+.tc-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.tc-legend .sw { display: inline-block; width: 9px; height: 9px; border-radius: 3px; }
+.tc-legend .sw.paid { background: var(--key); }
+.tc-legend .sw.unpaid { background: var(--gray-bg); box-shadow: inset 0 0 0 1px var(--faint); }
+.tc-chart { display: flex; align-items: stretch; gap: 2px; padding: 2px 0 0; }
+.tc-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px 6px; border: 0; border-radius: 14px; background: transparent; color: var(--text); }
+.tc-col:hover, .tc-col.sel { background: var(--fill); }
+.tc-amt { height: 16px; font-size: 11px; font-weight: 700; color: var(--quiet); line-height: 16px; white-space: nowrap; }
+.tc-col.sel .tc-amt { color: var(--text); }
+.tc-bars { width: 100%; max-width: 34px; height: 132px; display: flex; flex-direction: column-reverse; align-items: stretch; overflow: hidden; }
+.tc-seg { flex: none; width: 100%; border-radius: 6px; }
+.tc-seg.paid { background: var(--key); }
+.tc-seg.unpaid { background: var(--gray-bg); box-shadow: inset 0 0 0 1.5px var(--faint); margin-bottom: 2px; }
+.tc-seg.none { height: 3px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
+.tc-lbl { font-size: 12px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.tc-col.sel .tc-lbl { color: var(--text); font-weight: 800; }
+.tc-detail { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--r-in); background: var(--fill); }
+.tc-d-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.tc-d-head strong { font-size: 14px; font-weight: 800; }
+.tc-d-tot { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.tc-d-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.tc-d-grid > div { min-width: 0; }
+.tc-d-grid span { display: block; font-size: 11.5px; color: var(--quiet); }
+.tc-d-grid strong { display: block; margin-top: 1px; font-size: 14.5px; font-weight: 800; white-space: nowrap; }
+.tc-d-grid strong.red { color: var(--red); }
+.tc-d-foot { font-size: 12px; color: var(--quiet); }
+.tc-d-empty { font-size: 13px; color: var(--quiet); }
+@media (min-width: 760px) {
+  .tc-bars { max-width: 44px; height: 150px; }
+  .tc-d-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.tx-card { display: flex; flex-direction: column; gap: 14px; padding: 18px 16px; }
+@media (min-width: 760px) { .tx-card { padding: 20px 24px; } }
+.tx-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+.tx-title { font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+.tx-note { font-size: 11.5px; color: var(--quiet); }
+.tx-item { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.tx-head + .tx-item { padding-top: 0; border-top: 0; }
+.tx-item-head { display: flex; align-items: center; gap: 10px; }
+.tx-dday { flex: none; display: inline-grid; place-items: center; min-width: 52px; height: 30px; padding: 0 8px; border-radius: 10px; background: var(--fill); font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.tx-dday.soon { background: var(--red-bg); color: var(--red); }
+.tx-item-id { flex: 1 1 auto; min-width: 0; }
+.tx-name { font-size: 14.5px; font-weight: 800; line-height: 1.3; }
+.tx-when { margin-top: 1px; font-size: 12px; color: var(--quiet); }
+.tx-prog { flex: none; font-size: 12px; font-weight: 800; color: var(--quiet); white-space: nowrap; }
+.tx-prog.done { color: var(--green); }
+.tx-desc { font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+.tx-checks { display: flex; flex-direction: column; gap: 6px; }
+.tx-check { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 12px; border: 0; border-radius: var(--r-in); background: var(--fill); color: var(--text); text-align: left; font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+.tx-box { flex: none; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--faint); background: var(--card); color: transparent; display: grid; place-items: center; }
+.tx-box .glyph { width: 14px; height: 14px; stroke-width: 2.8; }
+.tx-check.on { background: var(--green-bg); }
+.tx-check.on .tx-box { background: var(--green); border-color: var(--green); color: var(--card); }
+.tx-check.on .tx-check-t { color: var(--quiet); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.tx-check-t { flex: 1 1 auto; min-width: 0; }
+.tax-minis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 860px) { .tax-minis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tax-mini { display: flex; flex-direction: column; gap: 10px; }
+.tax-mini .calc { padding: 12px 14px; }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
@@ -677,6 +874,8 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
   <symbol id="glyph-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="glyph-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
   <symbol id="glyph-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+  <symbol id="glyph-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="glyph-chev-d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
 </svg>
 
 <div class="app">
@@ -744,7 +943,8 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     invoice: 'sd2.invoice.',
     event: 'sd2.event.',
     beta: 'sd2.beta',
-    view: 'sd2.view'
+    view: 'sd2.view',
+    taxCheck: 'sd2.taxCheck'
   };
   var SEED_VER = '2';
   var SUPPLIER = { name: '오후 스튜디오', bizNo: '123-45-67890', bank: '카카오뱅크 3333-00-0000000', holder: '오후 스튜디오' };
@@ -895,8 +1095,9 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
   var schedRange = 'week';
   var schedMode = 'calendar';
   var calY = null, calM = null, calSel = null;
-  var contactOnly = false;
-  var clientSort = 'contact';
+  var clientQuery = '', clientFilter = 'all', clientSel = null, clientSort = 'contact';
+  var billQuery = '', billMonth = null, billSort = 'due';
+  var taxMonthSel = null, taxCheck = {};
   var resetArmed = false;
   var resetTimer = null;
 
@@ -974,7 +1175,7 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
   }
   function reseed() {
     store.keys().filter(function (k) {
-      return k.indexOf(K.client) === 0 || k.indexOf(K.invoice) === 0 || k.indexOf(K.event) === 0 || k === K.seed;
+      return k.indexOf(K.client) === 0 || k.indexOf(K.invoice) === 0 || k.indexOf(K.event) === 0 || k === K.seed || k === K.taxCheck;
     }).forEach(function (k) { store.del(k); });
     writeSeed();
     loadState();
@@ -982,8 +1183,9 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     schedRange = 'week';
     schedMode = 'calendar';
     calY = null; calM = null; calSel = null;
-    contactOnly = false;
-    clientSort = 'contact';
+    clientQuery = ''; clientFilter = 'all'; clientSel = null; clientSort = 'contact';
+    billQuery = ''; billMonth = null; billSort = 'due';
+    taxMonthSel = null; taxCheck = {};
     render();
   }
 
@@ -1042,6 +1244,89 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     });
     return o;
   }
+
+  /* ---------- v3 helpers: layout / month / tax schedule ---------- */
+  function isWideLayout() {
+    try { return window.matchMedia('(min-width: 1120px)').matches; } catch (e) { return false; }
+  }
+  function curYM(t) { t = t || todayD(); return t.getFullYear() + '-' + pad2(t.getMonth() + 1); }
+  function ymParts(ym) { var p = String(ym).split('-'); return { y: Number(p[0]), m: Number(p[1]) }; }
+  function ymAdd(ym, delta) { var p = ymParts(ym); var d = new Date(p.y, p.m - 1 + delta, 1); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+  function ymLabel(ym) { var p = ymParts(ym); return p.y + '년 ' + p.m + '월'; }
+  function fmtDotY(s) { if (!s) return ''; var d = parseDate(s); return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + ' (' + WD[d.getDay()] + ')'; }
+  function compactWon(n) {
+    if (!n) return '';
+    var a = Math.abs(n);
+    if (a >= 100000000) return comma(Math.round(n / 100000000)) + '억';
+    if (a >= 10000) return comma(Math.round(n / 10000)) + '만';
+    return comma(n);
+  }
+  function taxTotalsYM(ym) {
+    var o = { ym: ym, supply: 0, vat: 0, wht: 0, total: 0, net: 0, count: 0, paidCount: 0, paidNet: 0, unpaidNet: 0 };
+    invoices.forEach(function (inv) {
+      if (String(inv.issuedAt || '').slice(0, 7) !== ym) return;
+      var c = calcInvoice(inv);
+      o.count++; o.supply += c.supply;
+      if (c.taxType === 'vat') o.vat += c.tax; else if (c.taxType === 'wht') o.wht += c.tax;
+      o.total += c.total; o.net += c.net;
+      if (inv.paidAt) { o.paidCount++; o.paidNet += c.net; } else o.unpaidNet += c.net;
+    });
+    return o;
+  }
+  function chartMonths(t) {
+    var cur = curYM(t);
+    var months = [];
+    for (var i = 5; i >= 0; i--) months.push(ymAdd(cur, -i));
+    invoices.forEach(function (inv) {
+      var ym = String(inv.issuedAt || '').slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(ym) && months.indexOf(ym) < 0) months.push(ym);
+    });
+    months.sort();
+    if (months.length > 8) months = months.slice(months.length - 8);
+    return months;
+  }
+  function taxDeadlines(t) {
+    var y = t.getFullYear();
+    var vat = null, yy, i;
+    for (yy = y - 1; yy <= y + 2 && !vat; yy++) {
+      var vc = [
+        { date: yy + '-01-25', name: '부가세 2기 확정 신고·납부', period: (yy - 1) + '년 7~12월' },
+        { date: yy + '-07-25', name: '부가세 1기 확정 신고·납부', period: yy + '년 1~6월' }
+      ];
+      vc.sort(function (a, b) { return a.date.localeCompare(b.date); });
+      for (i = 0; i < vc.length; i++) {
+        if (diffDays(parseDate(vc[i].date), t) >= 0) { vat = vc[i]; break; }
+      }
+    }
+    var inc = null;
+    for (var yi = y; yi <= y + 2 && !inc; yi++) {
+      var dstr = yi + '-05-31';
+      if (diffDays(parseDate(dstr), t) >= 0) inc = { date: dstr, name: '종합소득세 신고·납부', period: (yi - 1) + '년 소득' };
+    }
+    var wht = null;
+    for (var k = 0; k <= 2 && !wht; k++) {
+      var dt = new Date(y, t.getMonth() + k, 10);
+      if (diffDays(dt, t) >= 0) wht = { date: toStr(dt), name: '원천세 신고·납부', period: '매월 10일' };
+    }
+    var cats = [
+      { key: 'vat', dl: vat, desc: '직전 반기(' + vat.period + ') 매출·매입 세금계산서를 정리해 홈택스에서 신고·납부해요.', items: ['매출·매입 세금계산서·현금영수증 자료 모으기', '부가세 예수금 확인하기', '홈택스에서 신고·납부 마치기'] },
+      { key: 'income', dl: inc, desc: '지난해(' + inc.period + ') 소득을 기준으로 신고·납부해요. 성실신고 대상은 6월 30일까지예요.', items: ['1~12월 매출·경비 내역 정리하기', '경비 증빙(카드·세금계산서) 챙기기', '홈택스에서 신고·납부 마치기'] },
+      { key: 'wht', dl: wht, desc: '프리랜서에게 줄 때 떼는 3.3% 원천세는 거래처가 처리하는 경우가 많아요. 내가 직접 직원·프리랜서에게 지급한다면 매월 10일까지 신고해요.', items: ['원천징수영수증 확인하기', '해당하면 홈택스에서 신고·납부하기'] }
+    ];
+    cats.forEach(function (cat) {
+      cat.diff = diffDays(parseDate(cat.dl.date), t);
+      cat.items = cat.items.map(function (txt, idx) { return { id: cat.key + '-' + cat.dl.date + '-' + idx, txt: txt }; });
+    });
+    cats.sort(function (a, b) { return a.diff - b.diff; });
+    return cats;
+  }
+  function loadTaxCheck() {
+    try {
+      var v = JSON.parse(store.get(K.taxCheck) || '{}');
+      taxCheck = (v && typeof v === 'object') ? v : {};
+    } catch (e) { taxCheck = {}; }
+  }
+  function saveTaxCheck() { store.set(K.taxCheck, JSON.stringify(taxCheck)); }
 
   /* ---------- schedule items ---------- */
   function collectItems() {
@@ -1350,85 +1635,219 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     if (d >= 14) return '<span class="c-badge need">연락 필요 · ' + d + '일 전</span>';
     return '<span class="c-badge recent">' + d + '일 전</span>';
   }
+  function clientUpcomingCount(id) {
+    var t = todayD(), n = 0;
+    events.forEach(function (ev) {
+      if (ev.clientId === id && !ev.done && diffDays(parseDate(ev.date), t) >= 0) n++;
+    });
+    return n;
+  }
   function clientCardHTML(c) {
     var st = clientStats(c.id);
     var tp = clientTypeOf(c);
     var personal = tp === 'personal';
-    var meta = [];
-    if (!personal && c.contact) meta.push('담당 ' + esc(c.contact));
-    if (c.phone) meta.push(esc(c.phone));
-    if (c.kakao) meta.push(esc(c.kakao));
-    if (c.email) meta.push(esc(c.email));
-    var metaHTML = meta.length
-      ? meta.map(function (m) { return '<span>' + m + '</span>'; }).join('')
-      : '<span class="none">연락처 미등록</span>';
-    var sub = personal ? '개인 고객' : (c.bizNo ? '사업자 ' + esc(c.bizNo) : '사업자번호 미등록');
+    var subBits = [];
+    if (!personal && c.contact) subBits.push(esc(c.contact));
+    if (c.phone) subBits.push(esc(c.phone));
+    if (!subBits.length && c.kakao) subBits.push(esc(c.kakao));
+    if (!subBits.length && c.email) subBits.push(esc(c.email));
+    var subLine = subBits.length ? subBits.join(' · ') : '연락처 미등록';
     var need = isContactNeeded(c);
     var d = contactDays(c);
     var contactedToday = d !== null && d <= 0;
+    var up = clientUpcomingCount(c.id);
     var lastTxt = c.lastContact ? '마지막 연락 <strong>' + esc(c.lastContact) + '</strong>' : '<span>마지막 연락 기록 없음</span>';
-    return '<article class="client-card' + (need ? ' need' : '') + '">'
+    return '<article class="client-card' + (need ? ' need' : '') + '" data-client="' + esc(c.id) + '">'
       + '<button type="button" class="cc-main" data-act="client-open" data-id="' + esc(c.id) + '">'
       + '<div class="cc-top">'
       + '<span class="avatar' + (personal ? ' personal' : '') + '" aria-hidden="true">' + esc(String(c.name || '?').trim().charAt(0)) + '</span>'
-      + '<span class="cc-name"><span class="cc-nameline"><strong>' + esc(clientLabel(c)) + '</strong>' + typeBadge(tp) + '</span><span class="cc-sub">' + sub + '</span></span>'
-      + '<span class="cc-out"><span class="stat-label">미수금</span><span class="cc-out-val' + (st.outstanding > 0 ? ' red' : '') + '">' + won(st.outstanding) + '</span></span>'
+      + '<span class="cc-name"><span class="cc-nameline"><strong>' + esc(clientLabel(c)) + '</strong>' + typeBadge(tp) + '</span><span class="cc-sub-line">' + subLine + '</span></span>'
+      + (st.outstanding > 0 ? '<span class="cc-out"><span class="stat-label">미수금</span><span class="cc-out-val red">' + won(st.outstanding) + '</span></span>' : '')
       + '</div>'
-      + '<div class="cc-meta">' + metaHTML + '</div>'
-      + '<div class="cc-stats">'
-      + '<div><span>총 청구액</span><strong>' + won(st.billed) + '</strong></div>'
-      + '<div><span>미수금</span><strong>' + won(st.outstanding) + '</strong></div>'
-      + '<div><span>진행 건수</span><strong>' + st.active + '건</strong></div>'
+      + '<div class="cc-tags">' + contactBadgeHTML(c)
+      + (up > 0 ? '<span class="cc-ev"><svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>예정 일정 ' + up + '건</span>' : '')
       + '</div>'
       + '</button>'
       + '<div class="cc-foot">'
-      + '<span class="cc-last">' + lastTxt + contactBadgeHTML(c) + '</span>'
+      + '<span class="cc-last">' + lastTxt + '</span>'
       + '<button type="button" class="contact-btn' + (contactedToday ? ' done' : '') + '" data-act="contact-today" data-id="' + esc(c.id) + '" aria-label="' + esc(clientLabel(c)) + ' 오늘 연락함으로 기록">' + (contactedToday ? '오늘 연락함 ✓' : '오늘 연락함') + '</button>'
       + '</div>'
       + '</article>';
   }
 
-  function clientsViewHTML() {
-    var ids = Object.keys(clients);
-    var totalOut = 0, totalBilled = 0, needCount = 0;
+  function clientFilterCounts(ids) {
+    var o = { all: ids.length, need: 0, unpaid: 0, business: 0, personal: 0 };
     ids.forEach(function (id) {
-      var st = clientStats(id);
-      totalOut += st.outstanding;
-      totalBilled += st.billed;
-      if (isContactNeeded(clients[id])) needCount++;
+      var c = clients[id];
+      if (isContactNeeded(c)) o.need++;
+      if (clientStats(id).outstanding > 0) o.unpaid++;
+      if (clientTypeOf(c) === 'personal') o.personal++; else o.business++;
     });
-    ids.sort(function (a, b) {
+    return o;
+  }
+  function clientMatchesFilter(c) {
+    if (clientFilter === 'need') return isContactNeeded(c);
+    if (clientFilter === 'unpaid') return clientStats(c.id).outstanding > 0;
+    if (clientFilter === 'business') return clientTypeOf(c) !== 'personal';
+    if (clientFilter === 'personal') return clientTypeOf(c) === 'personal';
+    return true;
+  }
+  function clientMatchesQuery(c, q) {
+    if (!q) return true;
+    var hay = [c.name, c.contact, c.phone, c.kakao, c.email, c.bizNo, c.type === 'personal' ? '개인 고객' : '기업 거래처'].join(' ').toLowerCase();
+    invoices.forEach(function (inv) { if (inv.clientId === c.id) hay += ' ' + String(inv.item || '').toLowerCase(); });
+    if (hay.indexOf(q) >= 0) return true;
+    var qd = q.replace(/[^0-9]/g, '');
+    if (qd) {
+      var digits = hay.replace(/[^0-9]/g, '');
+      if (digits.indexOf(qd) >= 0) return true;
+    }
+    return false;
+  }
+  function sortClientIds(list) {
+    return list.slice().sort(function (a, b) {
+      var ca = clients[a], cb = clients[b];
       if (clientSort === 'contact') {
-        var da = contactDays(clients[a]), db = contactDays(clients[b]);
+        var da = contactDays(ca), db = contactDays(cb);
         var va = da === null ? 1e9 : da, vb = db === null ? 1e9 : db;
         if (va !== vb) return vb - va;
+        var sa = clientStats(a).outstanding, sb = clientStats(b).outstanding;
+        if (sb !== sa) return sb - sa;
+      } else if (clientSort === 'outstanding') {
+        var sa2 = clientStats(a).outstanding, sb2 = clientStats(b).outstanding;
+        if (sb2 !== sa2) return sb2 - sa2;
       }
-      var sa = clientStats(a), sb = clientStats(b);
-      if (sb.outstanding !== sa.outstanding) return sb.outstanding - sa.outstanding;
-      return String(clients[a].name).localeCompare(String(clients[b].name), 'ko');
+      return String(ca.name).localeCompare(String(cb.name), 'ko');
     });
-    var shown = contactOnly ? ids.filter(function (id) { return isContactNeeded(clients[id]); }) : ids;
-    var head = pageHead(viewDef('clients'), plusBtn('new-client', '고객 추가'));
-    var sum = '<section class="card cc-sum" aria-label="고객·거래처 요약">'
-      + '<div><div class="stat-label">등록 고객</div><div class="stat-val">' + ids.length + '<span class="unit">명</span></div></div>'
-      + '<div><div class="stat-label">총 청구액</div><div class="stat-val">' + comma(totalBilled) + '<span class="unit">원</span></div></div>'
-      + '<div><div class="stat-label">미수금 합계</div><div class="stat-val' + (totalOut > 0 ? ' late' : '') + '">' + comma(totalOut) + '<span class="unit">원</span></div></div>'
-      + '</section>';
-    var controls = '<div class="cc-bar">'
-      + '<button type="button" class="cc-chip' + (contactOnly ? ' on' : '') + '" data-act="contact-filter" aria-pressed="' + (contactOnly ? 'true' : 'false') + '">연락 필요 고객만 <span class="n">' + needCount + '</span></button>'
-      + '<div class="tabs" role="tablist" aria-label="고객 정렬">'
-      + '<button type="button" class="tab" role="tab" aria-selected="' + (clientSort === 'contact' ? 'true' : 'false') + '" data-act="client-sort" data-sort="contact">연락 오래된 순</button>'
-      + '<button type="button" class="tab" role="tab" aria-selected="' + (clientSort === 'outstanding' ? 'true' : 'false') + '" data-act="client-sort" data-sort="outstanding">미수금 많은 순</button>'
-      + '</div></div>';
-    var list;
-    if (shown.length === 0) {
-      list = contactOnly
-        ? '<div class="empty" style="margin-top:10px">14일 이상 연락이 끊긴 고객이 없어요.</div>'
-        : '<div class="empty" style="margin-top:12px">등록된 고객이 없어요. ‘고객 추가’로 첫 고객을 등록해 보세요.</div>';
+  }
+
+  function clientDetailBody(id, forPanel) {
+    var c = clientById(id);
+    if (!c) return '';
+    var st = clientStats(id);
+    var invList = invoices.filter(function (x) { return x.clientId === id; })
+      .sort(function (a, b) { return String(b.issuedAt || '').localeCompare(String(a.issuedAt || '')); });
+    var t = todayD();
+    var tp = clientTypeOf(c);
+    var personal = tp === 'personal';
+    var ld = contactDays(c);
+    var lastContactVal = c.lastContact
+      ? c.lastContact + ' · ' + (ld <= 0 ? '오늘' : ld + '일 전') + (isContactNeeded(c) ? ' · 연락 필요' : '')
+      : '연락 기록 없음 · 연락 필요';
+    var body = ''
+      + (forPanel ? '' : '<div class="cd-kind">' + typeBadge(tp) + '<span class="cd-kind-txt">' + (personal ? '개인 고객' : '기업 거래처') + '</span></div>')
+      + '<div class="cd-stats">'
+      + '<div><div class="stat-label">총 청구액</div><div class="cd-val">' + won(st.billed) + '</div></div>'
+      + '<div><div class="stat-label">미수금</div><div class="cd-val' + (st.outstanding > 0 ? ' red' : '') + '">' + won(st.outstanding) + '</div></div>'
+      + '<div><div class="stat-label">진행 건수</div><div class="cd-val">' + st.active + '건</div></div>'
+      + '</div>'
+      + '<div class="crow-box">'
+      + crowHTML('마지막 연락', lastContactVal, false)
+      + (personal ? '' : crowHTML('담당자', c.contact, false))
+      + crowHTML('연락처', c.phone, true)
+      + crowHTML('카톡', c.kakao, true)
+      + crowHTML('이메일', c.email, true)
+      + (personal ? '' : crowHTML('사업자번호', c.bizNo, true))
+      + '</div>'
+      + '<div class="cd-list-head"><span class="lbl">청구 내역</span><span class="hint">' + invList.length + '건</span></div>';
+    if (invList.length) {
+      body += '<div class="mini-list">' + invList.map(function (inv) {
+        var cc = calcInvoice(inv); var s = statusOf(inv, t); var tag = dunTagInfo(s);
+        return '<button type="button" class="mini-inv" data-doc="' + esc(inv.id) + '">'
+          + '<span class="mi-main"><strong>' + esc(inv.item) + '</strong><span class="mi-sub">' + esc(inv.no || '') + ' · ' + fmtDot(inv.due) + ' 기한</span></span>'
+          + '<span class="mi-side"><span class="mi-amt">' + won(cc.total) + '</span><span class="tag ' + tag.cls + '"><i class="dot"></i>' + tag.txt + '</span></span>'
+          + '</button>';
+      }).join('') + '</div>';
     } else {
-      list = '<div class="client-list">' + shown.map(function (id) { return clientCardHTML(clients[id]); }).join('') + '</div>';
+      body += '<div class="empty sm">아직 이 고객의 청구 내역이 없어요.</div>';
     }
-    return head + sum + controls + list + footHTML();
+    return body;
+  }
+
+  function clientDetailPanel(c) {
+    if (!c) return '';
+    var tp = clientTypeOf(c);
+    var personal = tp === 'personal';
+    var sub = personal ? (c.phone || c.kakao || c.email || '개인 고객') : (c.bizNo ? '사업자 ' + c.bizNo : '사업자번호 미등록');
+    return '<aside class="card cl-detail" aria-label="선택한 고객 상세" data-client="' + esc(c.id) + '">'
+      + '<div class="cl-d-head">'
+      + '<span class="avatar' + (personal ? ' personal' : '') + '" aria-hidden="true">' + esc(String(c.name || '?').trim().charAt(0)) + '</span>'
+      + '<div class="cl-d-id"><div class="cd-kind">' + typeBadge(tp) + '<span class="cd-kind-txt">' + (personal ? '개인 고객' : '기업 거래처') + '</span></div>'
+      + '<h2 class="cl-d-name">' + esc(clientLabel(c)) + '</h2><p class="cl-d-sub">' + esc(sub) + '</p></div>'
+      + '</div>'
+      + clientDetailBody(c.id, true)
+      + '<div class="cl-d-acts"><button type="button" class="btn" data-act="cd-event" data-id="' + esc(c.id) + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>일정 추가</button>'
+      + '<button type="button" class="btn key" data-act="cd-newinv" data-id="' + esc(c.id) + '">거래명세서 생성</button></div>'
+      + '</aside>';
+  }
+
+  function clientsResultsHTML() {
+    var ids = Object.keys(clients);
+    var q = clientQuery.trim().toLowerCase();
+    var shown = ids.filter(function (id) { return clientMatchesFilter(clients[id]) && clientMatchesQuery(clients[id], q); });
+    var sorted = sortClientIds(shown);
+    var wide = isWideLayout();
+    if (wide) {
+      if (!clientSel || sorted.indexOf(clientSel) < 0) clientSel = sorted.length ? sorted[0] : null;
+    }
+    var active = clientFilter !== 'all' || !!q;
+    var filterNames = { all: '전체', need: '연락 필요', unpaid: '미수금 있음', business: '기업', personal: '개인' };
+    var lineBits = '고객 <strong>' + sorted.length + '</strong>명';
+    if (clientFilter !== 'all') lineBits += ' · ' + filterNames[clientFilter];
+    if (q) lineBits += ' · “' + esc(clientQuery.trim()) + '” 검색';
+    var resultLine = '<div class="result-line"><span>' + lineBits + '</span>'
+      + (active ? '<button type="button" class="clear-link" data-act="client-reset">필터 초기화</button>' : '') + '</div>';
+    var listHTML;
+    if (sorted.length === 0) {
+      if (ids.length === 0) {
+        listHTML = '<div class="empty" style="margin-top:10px">등록된 고객이 없어요. ‘고객 추가’로 첫 고객을 등록해 보세요.</div>';
+      } else {
+        listHTML = '<div class="empty" style="margin-top:10px">조건에 맞는 고객이 없어요.'
+          + (active ? '<br><button type="button" class="empty-cta" data-act="client-reset">필터 초기화</button>' : '') + '</div>';
+      }
+    } else {
+      listHTML = '<div class="client-list">' + sorted.map(function (id) { return clientCardHTML(clients[id]); }).join('') + '</div>';
+    }
+    if (wide && clientSel) {
+      return resultLine + '<div class="cl-layout"><div class="cl-list-col">' + listHTML + '</div>' + clientDetailPanel(clientById(clientSel)) + '</div>';
+    }
+    return resultLine + '<div class="cl-layout">' + listHTML + '</div>';
+  }
+
+  function clientsViewHTML() {
+    var ids = Object.keys(clients);
+    var fc = clientFilterCounts(ids);
+    var head = pageHead(viewDef('clients'), plusBtn('new-client', '고객 추가'));
+    function statBtn(q, label, n, cls, on) {
+      return '<button type="button" class="cc-stat' + (on ? ' on' : '') + '" data-act="client-quick" data-q="' + q + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+        + '<span class="stat-label">' + label + '</span>'
+        + '<span class="stat-val' + (cls ? ' ' + cls : '') + '">' + n + '<span class="unit">명</span></span></button>';
+    }
+    var sum = '<section class="card cc-sum3" aria-label="고객·거래처 요약">'
+      + statBtn('all', '전체 고객', fc.all, '', clientFilter === 'all')
+      + statBtn('need', '연락 필요 <em>14일↑</em>', fc.need, fc.need > 0 ? 'late' : '', clientFilter === 'need')
+      + statBtn('unpaid', '미수금 있는 고객', fc.unpaid, '', clientFilter === 'unpaid')
+      + '<p class="sum-tip">카드를 누르면 그 조건만 모아 보여줘요</p>'
+      + '</section>';
+    var toolbar = '<div class="toolbar">'
+      + '<div class="search-box"><svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>'
+      + '<input class="search-in" id="clientSearch" type="text" inputmode="search" autocomplete="off" placeholder="이름·연락처·품목 검색" value="' + esc(clientQuery) + '" aria-label="고객 검색">'
+      + '<button type="button" class="search-clear" data-act="client-clear-search" aria-label="검색어 지우기"' + (clientQuery ? '' : ' hidden') + '><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button></div>'
+      + '<span class="sel-wrap"><select class="sort-sel" id="clientSort" aria-label="고객 정렬">'
+      + [['contact', '연락 오래된 순'], ['outstanding', '미수금 많은 순'], ['name', '이름순']].map(function (o) {
+          return '<option value="' + o[0] + '"' + (clientSort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+        }).join('')
+      + '</select><svg class="glyph" aria-hidden="true"><use href="#glyph-chev-d"></use></svg></span>'
+      + '</div>';
+    var fdefs = [['all', '전체'], ['need', '연락 필요'], ['unpaid', '미수금 있음'], ['business', '기업'], ['personal', '개인']];
+    var chips = '<div class="fchips" role="group" aria-label="고객 필터">' + fdefs.map(function (f) {
+      return '<button type="button" class="fchip' + (clientFilter === f[0] ? ' on' : '') + '" data-act="client-filter" data-cf="' + f[0] + '" aria-pressed="' + (clientFilter === f[0] ? 'true' : 'false') + '">' + f[1] + ' <span class="n">' + fc[f[0]] + '</span></button>';
+    }).join('') + '</div>';
+    return head + sum + toolbar + chips + '<div id="clResults">' + clientsResultsHTML() + '</div>' + footHTML();
+  }
+  function refreshClientsResults() {
+    var el = document.getElementById('clResults');
+    if (el) el.innerHTML = clientsResultsHTML();
   }
 
   /* ---------- billing view ---------- */
@@ -1439,9 +1858,9 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     if (f === 'overdue') return isOverdue(inv, t);
     return true;
   }
-  function countsByStatus(t) {
-    var c = { all: invoices.length, settled: 0, overdue: 0, paid: 0, waiting: 0 };
-    invoices.forEach(function (inv) {
+  function countsByStatusList(list, t) {
+    var c = { all: list.length, settled: 0, overdue: 0, paid: 0, waiting: 0 };
+    list.forEach(function (inv) {
       if (inv.paidAt) { c.paid++; return; }
       if (inv.settledAt) c.settled++;
       if (isOverdue(inv, t)) c.overdue++;
@@ -1449,14 +1868,30 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     });
     return c;
   }
-  function sortInvoices(list, t) {
+  function sortInvoices(list, t, mode) {
+    var rows = list.map(function (inv) { return { inv: inv, s: statusOf(inv, t), overdue: isOverdue(inv, t), total: calcInvoice(inv).total }; });
+    if (mode === 'amount') {
+      rows.sort(function (a, b) {
+        if (b.total !== a.total) return b.total - a.total;
+        return String(a.inv.due || '').localeCompare(String(b.inv.due || ''));
+      });
+      return rows;
+    }
+    if (mode === 'recent') {
+      rows.sort(function (a, b) {
+        var ia = String(a.inv.issuedAt || ''), ib = String(b.inv.issuedAt || '');
+        if (ib !== ia) return ib.localeCompare(ia);
+        return String(a.inv.due || '').localeCompare(String(b.inv.due || ''));
+      });
+      return rows;
+    }
     function rank(x) {
       if (x.s.key === 'paid') return 3;
       if (x.overdue) return 0;
       if (x.s.key === 'settled') return 1;
       return 2;
     }
-    return list.map(function (inv) { return { inv: inv, s: statusOf(inv, t), overdue: isOverdue(inv, t) }; }).sort(function (a, b) {
+    rows.sort(function (a, b) {
       var ra = rank(a), rb = rank(b);
       if (ra !== rb) return ra - rb;
       if (a.s.key === 'paid') {
@@ -1468,9 +1903,44 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
       if (d !== 0) return d;
       return String(a.inv.issuedAt || '').localeCompare(String(b.inv.issuedAt || ''));
     });
+    return rows;
   }
   function invoiceDocLabel(inv) {
     return (inv.items && inv.items.length) ? '거래명세서 보기' : '청구서 보기';
+  }
+  function billingSummary(t) {
+    var o = { count: 0, billed: 0, paid: 0, outstanding: 0, paidCount: 0, unpaidCount: 0, overdueCount: 0, settledCount: 0, base: 0, rate: 0 };
+    invoices.forEach(function (inv) {
+      var c = calcInvoice(inv);
+      o.count++;
+      o.billed += c.total;
+      o.base += c.net;
+      if (inv.paidAt) { o.paid += c.net; o.paidCount++; }
+      else {
+        o.outstanding += c.net; o.unpaidCount++;
+        if (inv.settledAt) o.settledCount++;
+        if (isOverdue(inv, t)) o.overdueCount++;
+      }
+    });
+    o.rate = o.base > 0 ? Math.round(o.paid / o.base * 100) : 0;
+    return o;
+  }
+  function billingMonthList() {
+    var map = {};
+    invoices.forEach(function (inv) {
+      var ym = String(inv.issuedAt || '').slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(ym)) return;
+      if (!map[ym]) map[ym] = { ym: ym, count: 0, billed: 0, paid: 0, out: 0 };
+      var c = calcInvoice(inv);
+      map[ym].count++; map[ym].billed += c.total;
+      if (inv.paidAt) map[ym].paid += c.net; else map[ym].out += c.net;
+    });
+    return Object.keys(map).sort().reverse().map(function (k) { return map[k]; });
+  }
+  function invoiceMatchesQuery(inv, q) {
+    if (!q) return true;
+    var hay = [inv.clientName, inv.item, inv.no, inv.quoteNo, invLabel(inv)].join(' ').toLowerCase();
+    return hay.indexOf(q) >= 0;
   }
   function invoiceCard(inv, s) {
     var c = calcInvoice(inv);
@@ -1485,88 +1955,130 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     } else {
       if (s.key === 'settled') tags += '<span class="tag settled"><i class="dot"></i>정산 완료 · 입금 대기</span>';
       if (isOver) tags += '<span class="tag overdue"><i class="dot"></i>연체 D+' + over + '</span>';
-      else if (s.key !== 'settled') tags += '<span class="tag waiting"><i class="dot"></i>' + (left === 0 ? '오늘 기한' : '입금대기') + '</span>';
+      else if (left === 0) tags += '<span class="tag waiting"><i class="dot"></i>오늘 기한</span>';
+      else if (s.key === 'settled') tags += '<span class="tag waiting">D-' + left + '</span>';
+      else tags += '<span class="tag waiting"><i class="dot"></i>입금대기 D-' + left + '</span>';
     }
     var dueTxt;
     if (s.key === 'paid') dueTxt = fmtShort(inv.paidAt) + ' 입금';
     else dueTxt = '기한 ' + fmtDot(inv.due) + (isOver ? ' · ' + over + '일 지남' : (left === 0 ? ' · 오늘' : ' · D-' + left));
-    var amtSub = inv.taxType === 'wht' ? '<div class="amt-sub">실수령 ' + won(c.net) + '</div>' : '';
-    var meta = '<p class="inv-meta"><span>' + esc(inv.item) + '</span><span>·</span><span>' + dueTxt + '</span>'
-      + (inv.quoteNo ? '<span>·</span><span>견적 ' + esc(inv.quoteNo) + '</span>' : '')
-      + '</p>';
-    var whenTxt = checked ? (fmtShort(inv.paidAt) + ' 입금') : (inv.settledAt ? (fmtShort(inv.settledAt) + ' 정산 완료') : '');
-    var payRow = '<div class="pay-row">'
-      + '<button type="button" class="pay-check" role="checkbox" aria-checked="' + (checked ? 'true' : 'false') + '" data-act="pay-toggle" data-id="' + esc(inv.id) + '" aria-label="입금 확인 ' + esc(invLabel(inv)) + ' ' + won(c.total) + '">'
+    var metaBits = [esc(inv.item), dueTxt];
+    if (inv.quoteNo) metaBits.push('견적 ' + esc(inv.quoteNo));
+    var amtSub = inv.taxType === 'wht' ? '<span class="amt-sub">실수령 ' + won(c.net) + '</span>' : '';
+    var payLabel = '입금 확인 ' + invLabel(inv) + ' ' + won(c.total);
+    var pay = '<button type="button" class="pay-sq' + (checked ? ' on' : '') + '" role="checkbox" aria-checked="' + (checked ? 'true' : 'false') + '" data-act="pay-toggle" data-id="' + esc(inv.id) + '" aria-label="' + esc(payLabel) + '">'
       + '<span class="pay-box" aria-hidden="true"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>'
-      + '<span class="pay-txt">' + (checked ? '입금 완료' : '입금 확인') + '</span>'
-      + (whenTxt ? '<span class="pay-when">' + whenTxt + '</span>' : '')
-      + '</button></div>';
+      + '<span class="pay-sq-t">' + (checked ? '입금 완료' : '입금 확인') + '</span></button>';
     var actions;
     if (s.key === 'paid') {
-      actions = '<div class="inv-actions single"><button type="button" class="abtn" data-act="view" data-id="' + esc(inv.id) + '">' + invoiceDocLabel(inv) + '</button></div>';
+      actions = '<div class="inv2-actions single"><button type="button" class="abtn2" data-act="view" data-id="' + esc(inv.id) + '">' + invoiceDocLabel(inv) + '</button></div>';
     } else {
-      actions = '<div class="inv-actions">'
-        + '<button type="button" class="abtn" data-act="dun" data-id="' + esc(inv.id) + '">' + (invType(inv) === 'personal' ? '카톡 안내' : '독촉 문구') + '</button>'
-        + '<button type="button" class="abtn" data-act="view" data-id="' + esc(inv.id) + '">' + invoiceDocLabel(inv) + '</button>'
+      actions = '<div class="inv2-actions">'
+        + '<button type="button" class="abtn2 key-soft" data-act="dun" data-id="' + esc(inv.id) + '">' + (invType(inv) === 'personal' ? '카톡 안내' : '독촉 문구') + '</button>'
+        + '<button type="button" class="abtn2" data-act="view" data-id="' + esc(inv.id) + '">' + invoiceDocLabel(inv) + '</button>'
         + '</div>';
     }
-    return '<article class="card inv" data-id="' + esc(inv.id) + '">'
-      + '<div class="inv-head">'
-      + '<div class="inv-title"><h3 class="inv-client">' + esc(invLabel(inv)) + '</h3>' + typeBadge(invType(inv)) + tags + '</div>'
-      + '<div class="inv-money"><div class="amt">' + comma(c.total) + '<span class="unit">원</span></div>' + amtSub + '</div>'
+    return '<article class="card inv2' + (checked ? ' is-paid' : '') + '" data-id="' + esc(inv.id) + '">'
+      + pay
+      + '<div class="inv2-body">'
+      + '<div class="inv2-head">'
+      + '<div class="inv2-titlerow"><h3 class="inv2-client">' + esc(invLabel(inv)) + '</h3>' + typeBadge(invType(inv)) + tags + '</div>'
+      + '<div class="inv2-money"><span class="inv2-amt">' + comma(c.total) + '<span class="unit">원</span></span>' + amtSub + '</div>'
       + '</div>'
-      + meta
-      + payRow
+      + '<p class="inv2-meta">' + metaBits.join(' · ') + '</p>'
       + actions
+      + '</div>'
       + '</article>';
+  }
+
+  function billingResultsHTML(t) {
+    var q = billQuery.trim().toLowerCase();
+    var base = invoices.filter(function (inv) {
+      var ymMatch = !billMonth || String(inv.issuedAt || '').slice(0, 7) === billMonth;
+      return ymMatch && invoiceMatchesQuery(inv, q);
+    });
+    var counts = countsByStatusList(base, t);
+    var filtered = base.filter(function (inv) { return matchesFilter(inv, filter, t); });
+    var sorted = sortInvoices(filtered, t, billSort);
+    var chips = '<div class="fchips" role="group" aria-label="청구 상태 필터">' + FILTERS.map(function (f) {
+      return '<button type="button" class="fchip' + (filter === f.key ? ' on' : '') + '" data-act="filter" data-f="' + f.key + '" aria-pressed="' + (filter === f.key ? 'true' : 'false') + '">' + f.label + ' <span class="n">' + counts[f.key] + '</span></button>';
+    }).join('') + '</div>';
+    var totalShown = 0;
+    sorted.forEach(function (x) { totalShown += x.total; });
+    var active = !!billMonth || filter !== 'all' || !!q;
+    var bits = '청구 <strong>' + sorted.length + '</strong>건 · <strong>' + won(totalShown) + '</strong>';
+    if (billMonth) bits += ' · ' + ymLabel(billMonth);
+    if (q) bits += ' · “' + esc(billQuery.trim()) + '” 검색';
+    var resultLine = '<div class="result-line"><span>' + bits + '</span>'
+      + (active ? '<button type="button" class="clear-link" data-act="bill-reset">필터 초기화</button>' : '') + '</div>';
+    var list;
+    if (sorted.length === 0) {
+      if (invoices.length === 0) {
+        list = '<div class="empty" style="margin-top:10px">아직 등록된 청구가 없어요. ‘거래명세서 생성’으로 첫 청구서를 만들어 보세요.</div>';
+      } else {
+        var msg = (q || billMonth) ? '조건에 맞는 청구가 없어요.'
+          : filter === 'overdue' ? '연체된 청구가 없어요.'
+          : filter === 'settled' ? '정산 완료 후 아직 입금되지 않은 건이 없어요.'
+          : filter === 'paid' ? '입금 완료된 청구가 없어요.'
+          : '조건에 맞는 청구가 없어요.';
+        list = '<div class="empty" style="margin-top:10px">' + msg + '<br><button type="button" class="empty-cta" data-act="bill-reset">필터 초기화</button></div>';
+      }
+    } else {
+      list = '<div class="list" style="margin-top:10px" aria-label="청구 목록">' + sorted.map(function (x) { return invoiceCard(x.inv, x.s); }).join('') + '</div>';
+    }
+    return chips + resultLine + list;
+  }
+  function refreshBillResults() {
+    var el = document.getElementById('billResults');
+    if (el) el.innerHTML = billingResultsHTML(todayD());
   }
 
   function billingViewHTML() {
     var t = todayD();
-    var bt = billingTotals(t);
+    var sum = billingSummary(t);
     var head = pageHead(viewDef('billing'), plusBtn('new-invoice', '거래명세서 생성'));
-    var dash = '<section class="card dash" aria-label="미수금 요약">'
-      + '<div class="dash-hero">'
-      + '<div><div class="stat-label">미수금 합계</div><div class="stat-big' + (bt.outstanding === 0 ? ' zero' : '') + '">' + comma(bt.outstanding) + '<span class="unit">원</span></div><div class="big-note">아직 입금받지 못한 금액이에요</div></div>'
-      + '<div class="dash-over"><div class="stat-label">연체 건수</div><div class="over-num' + (bt.overdueCount === 0 ? ' zero' : '') + '">' + bt.overdueCount + '<span class="unit">건</span></div></div>'
+    var bsum = '<section class="card bsum" aria-label="입금·미수금 요약">'
+      + '<div class="bsum-grid">'
+      + '<div><div class="stat-label">총 청구액</div><div class="bsum-val">' + comma(sum.billed) + '<span class="unit">원</span></div><div class="bsum-sub">' + sum.count + '건 · 부가세 포함</div></div>'
+      + '<div><div class="stat-label">입금 완료</div><div class="bsum-val">' + comma(sum.paid) + '<span class="unit">원</span></div><div class="bsum-sub">' + sum.paidCount + '건 · 실수령 기준</div></div>'
+      + '<div><div class="stat-label">남은 미수금</div><div class="bsum-val' + (sum.outstanding > 0 ? ' red' : '') + '">' + comma(sum.outstanding) + '<span class="unit">원</span></div><div class="bsum-sub">' + sum.unpaidCount + '건' + (sum.overdueCount > 0 ? ' · 연체 ' + sum.overdueCount + '건' : '') + '</div></div>'
       + '</div>'
-      + '<div class="dash-grid">'
-      + '<div><div class="stat-label">이번 달 총 청구액</div><div class="stat-val">' + comma(bt.monthTotal) + '<span class="unit">원</span></div></div>'
-      + '<div><div class="stat-label">입금 완료액</div><div class="stat-val">' + comma(bt.paidMonth) + '<span class="unit">원</span></div></div>'
-      + '</div>'
-      + '<p class="dash-note">이번 달은 ' + (t.getMonth() + 1) + '월 발행·입금분 기준 · 입금 완료액과 미수금은 원천징수 차감 후 실수령액 기준이에요. 항목의 입금 확인을 체크하면 바로 반영돼요.</p>'
+      + '<div class="payline"><div class="payline-top"><span>입금률 <strong>' + sum.rate + '%</strong></span><span>실수령 기준' + (sum.settledCount ? ' · 정산완료·미입금 ' + sum.settledCount + '건' : '') + '</span></div>'
+      + '<div class="paybar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + sum.rate + '" aria-label="입금률 ' + sum.rate + '%"><i style="width:' + sum.rate + '%"></i></div></div>'
+      + '<p class="bsum-note">청구액은 부가세 포함 합계, 입금 완료·미수금·입금률은 원천징수 차감 후 실수령 기준이에요. 항목의 입금 확인을 체크하면 바로 반영돼요.</p>'
       + '</section>';
-    var bar = '<div class="unpaid-bar" aria-live="polite">'
-      + '<div class="unpaid-main' + (bt.unpaidCount === 0 ? ' zero' : '') + '">미입금 <span class="u-num">' + bt.unpaidCount + '건</span><span class="u-sep">·</span><span class="u-amt">₩' + comma(bt.outstanding) + '</span></div>'
-      + '<div class="unpaid-sub">정산완료·미입금 <strong>' + bt.settledCount + '건</strong>' + (bt.overdueCount > 0 ? ' · 연체·독촉필요 ' + bt.overdueCount + '건' : '') + '</div>'
-      + '</div>';
-    var counts = countsByStatus(t);
-    var tabs = '<div class="tabs" role="tablist" aria-label="청구 상태 필터">' + FILTERS.map(function (f) {
-      return '<button type="button" class="tab" role="tab" aria-selected="' + (filter === f.key ? 'true' : 'false') + '" data-act="filter" data-f="' + f.key + '">' + f.label + ' <span class="n">' + counts[f.key] + '</span></button>';
-    }).join('') + '</div>';
-    var items = sortInvoices(invoices, t).filter(function (x) { return matchesFilter(x.inv, filter, t); });
-    var list;
-    if (items.length === 0) {
-      var msg = filter === 'overdue' ? '연체된 청구가 없어요.'
-        : filter === 'settled' ? '정산 완료 후 아직 입금되지 않은 건이 없어요.'
-        : filter === 'paid' ? '입금 완료된 청구가 없어요.'
-        : '아직 등록된 청구가 없어요. ‘거래명세서 생성’으로 첫 청구서를 만들어 보세요.';
-      list = '<div class="empty">' + msg + '</div>';
-    } else {
-      list = items.map(function (x) { return invoiceCard(x.inv, x.s); }).join('');
+    var months = billingMonthList();
+    var monthHTML = '';
+    if (months.length) {
+      monthHTML = '<div class="sec-headrow"><h2>월별 정산</h2><span>달을 누르면 그 달만 모아 보여줘요</span></div>'
+        + '<div class="mstrip" role="group" aria-label="월별 정산">' + months.map(function (mo) {
+          var net = mo.paid + mo.out;
+          var pct = net > 0 ? Math.round(mo.paid / net * 100) : 0;
+          var on = billMonth === mo.ym;
+          return '<button type="button" class="mcard' + (on ? ' on' : '') + '" data-act="bill-month" data-ym="' + mo.ym + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+            + '<span class="mcard-m">' + ymLabel(mo.ym) + '</span>'
+            + '<span class="mcard-v">' + mo.count + '건 · ' + comma(mo.billed) + '원</span>'
+            + '<span class="mcard-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>'
+            + '</button>';
+        }).join('') + '</div>';
     }
-    return head + dash + bar + tabs + '<div class="list" aria-label="청구 목록">' + list + '</div>' + footHTML();
+    var toolbar = '<div class="toolbar" style="margin-top:14px">'
+      + '<div class="search-box"><svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>'
+      + '<input class="search-in" id="billSearch" type="text" inputmode="search" autocomplete="off" placeholder="거래처·품목명 검색" value="' + esc(billQuery) + '" aria-label="청구 검색">'
+      + '<button type="button" class="search-clear" data-act="bill-clear-search" aria-label="검색어 지우기"' + (billQuery ? '' : ' hidden') + '><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button></div>'
+      + '<span class="sel-wrap"><select class="sort-sel" id="billSort" aria-label="청구 정렬">'
+      + [['due', '마감 임박·연체순'], ['amount', '금액 큰 순'], ['recent', '최근 발행순']].map(function (o) {
+          return '<option value="' + o[0] + '"' + (billSort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+        }).join('')
+      + '</select><svg class="glyph" aria-hidden="true"><use href="#glyph-chev-d"></use></svg></span>'
+      + '</div>';
+    return head + bsum + monthHTML + toolbar + '<div id="billResults">' + billingResultsHTML(t) + '</div>' + footHTML();
   }
 
   /* ---------- tax view ---------- */
-  function taxCardHTML(kicker, tot) {
-    return '<section class="card tax-card">'
+  function taxDetailCardHTML(kicker, tot) {
+    return '<section class="card tax-mini">'
       + '<div class="tax-kicker">' + kicker + '</div>'
-      + '<div class="tax-hero"><div class="stat-label">실수령 순매출</div><div class="tax-big">' + comma(tot.net) + '<span class="unit">원</span></div></div>'
-      + '<div class="tax-grid">'
-      + '<div><div class="stat-label">부가세 10% 예수금</div><div class="stat-val">' + won(tot.vat) + '</div></div>'
-      + '<div><div class="stat-label">3.3% 원천징수 차감</div><div class="stat-val">' + won(tot.wht) + '</div></div>'
-      + '</div>'
       + '<div class="calc">'
       + '<div class="calc-row"><span>총 매출 (공급가액)</span><span>' + won(tot.supply) + '</span></div>'
       + '<div class="calc-row"><span>+ 부가세 10% 예수금</span><span class="v-amber">' + won(tot.vat) + '</span></div>'
@@ -1575,28 +2087,115 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
       + '</div>'
       + '<p class="tax-foot">발행 ' + tot.count + '건 · 입금 완료 ' + tot.paidCount + '건 (' + won(tot.paidNet) + ') · 미수 ' + won(tot.unpaidNet) + '</p>'
       + '</section>';
+    }
+
+  function taxChecklistHTML(t) {
+    var cats = taxDeadlines(t);
+    var html = '<section class="card tx-card" aria-label="다가오는 세무 일정과 준비 체크리스트">'
+      + '<div class="tx-head"><h2 class="tx-title">다가오는 세무 일정 &amp; 준비</h2><span class="tx-note">체크 상태는 이 기기에만 저장돼요</span></div>';
+    cats.forEach(function (cat) {
+      var done = 0;
+      cat.items.forEach(function (it) { if (taxCheck[it.id]) done++; });
+      var dTxt = cat.diff === 0 ? '오늘' : 'D-' + cat.diff;
+      html += '<div class="tx-item">'
+        + '<div class="tx-item-head">'
+        + '<span class="tx-dday' + (cat.diff <= 7 ? ' soon' : '') + '">' + dTxt + '</span>'
+        + '<div class="tx-item-id"><div class="tx-name">' + cat.dl.name + '</div><div class="tx-when">' + fmtLong(cat.dl.date) + (cat.dl.period ? ' · ' + cat.dl.period : '') + '</div></div>'
+        + '<span class="tx-prog' + (done === cat.items.length ? ' done' : '') + '">' + done + '/' + cat.items.length + '</span>'
+        + '</div>'
+        + '<p class="tx-desc">' + cat.desc + '</p>'
+        + '<div class="tx-checks">' + cat.items.map(function (it) {
+            var on = !!taxCheck[it.id];
+            return '<button type="button" class="tx-check' + (on ? ' on' : '') + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '" data-act="tax-check" data-id="' + esc(it.id) + '">'
+              + '<span class="tx-box" aria-hidden="true"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span><span class="tx-check-t">' + esc(it.txt) + '</span></button>';
+          }).join('') + '</div>'
+        + '</div>';
+    });
+    html += '</section>';
+    return html;
   }
 
   function taxViewHTML() {
     var t = todayD();
     var m = taxTotals(true), allTot = taxTotals(false);
+    var cats = taxDeadlines(t);
+    var next = cats[0];
     var copyBtn = '<button type="button" class="btn key" data-act="tax-copy"><svg class="glyph" aria-hidden="true"><use href="#glyph-copy"></use></svg>정산 요약 복사</button>';
     var head = pageHead(viewDef('tax'), copyBtn);
-    return head
-      + '<div class="stack">'
-      + taxCardHTML('이번 달 · ' + t.getFullYear() + '년 ' + (t.getMonth() + 1) + '월', m)
-      + taxCardHTML('누적 · 전체 기간', allTot)
-      + '<div class="card tax-actions">'
+    var nDiffTxt = next.diff === 0 ? '오늘' : 'D-' + next.diff;
+
+    var sum = '<section class="card tsum" aria-label="세금 요약">'
+      + '<div class="tsum-cell"><div class="stat-label">총 매출 <span class="sn">청구 기준</span></div><div class="stat-val">' + comma(allTot.supply) + '<span class="unit">원</span></div><div class="tsum-sub">공급가액 누적 · 이번 달 ' + comma(m.supply) + '원</div></div>'
+      + '<div class="tsum-cell"><div class="stat-label">예상 세금 준비금</div><div class="stat-val">' + comma(allTot.vat) + '<span class="unit">원</span></div><div class="tsum-sub">부가세 10% 예수금 · 이번 달 ' + comma(m.vat) + '원</div></div>'
+      + '<div class="tsum-cell"><div class="stat-label">다음 세금 마감</div><div class="stat-val' + (next.diff <= 7 ? ' late' : '') + '">' + nDiffTxt + '</div><div class="tsum-sub">' + next.dl.name + ' · ' + fmtDotY(next.dl.date) + '</div></div>'
+      + '</section>';
+
+    var months = chartMonths(t);
+    var cur = curYM(t);
+    if (!taxMonthSel || months.indexOf(taxMonthSel) < 0) taxMonthSel = months.indexOf(cur) >= 0 ? cur : months[months.length - 1];
+    var yms = {}, maxNet = 1;
+    months.forEach(function (ym) {
+      var o = taxTotalsYM(ym);
+      yms[ym] = o;
+      if (o.net > maxNet) maxNet = o.net;
+    });
+    var cols = months.map(function (ym) {
+      var o = yms[ym];
+      var paidH = o.paidNet > 0 ? Math.max(4, Math.round(o.paidNet / maxNet * 100)) : 0;
+      var unpaidH = o.unpaidNet > 0 ? Math.max(4, Math.round(o.unpaidNet / maxNet * 100)) : 0;
+      var sel = ym === taxMonthSel;
+      var mm = ymParts(ym).m;
+      var lbl = ymLabel(ym) + ' 실수령 ' + won(o.net) + ', 입금 완료 ' + won(o.paidNet) + ', 미입금 ' + won(o.unpaidNet);
+      return '<button type="button" class="tc-col' + (sel ? ' sel' : '') + '" data-act="tax-month" data-ym="' + ym + '" aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="' + esc(lbl) + '">'
+        + '<span class="tc-amt" aria-hidden="true">' + (o.net > 0 ? compactWon(o.net) : '') + '</span>'
+        + '<span class="tc-bars" aria-hidden="true">'
+        + (paidH ? '<i class="tc-seg paid" style="height:' + paidH + '%"></i>' : '')
+        + (unpaidH ? '<i class="tc-seg unpaid" style="height:' + unpaidH + '%"></i>' : '')
+        + (o.net === 0 ? '<i class="tc-seg none"></i>' : '')
+        + '</span>'
+        + '<span class="tc-lbl">' + mm + '월</span>'
+        + '</button>';
+    }).join('');
+    var so = yms[taxMonthSel];
+    var detail;
+    if (so.count === 0) {
+      detail = '<div class="tc-detail" aria-live="polite"><div class="tc-d-head"><strong>' + ymLabel(taxMonthSel) + '</strong><span class="tc-d-tot">청구 내역 없음</span></div><p class="tc-d-empty">이 달에 발행된 청구가 없어요.</p></div>';
+    } else {
+      detail = '<div class="tc-detail" aria-live="polite">'
+        + '<div class="tc-d-head"><strong>' + ymLabel(taxMonthSel) + '</strong><span class="tc-d-tot">실수령 ' + won(so.net) + '</span></div>'
+        + '<div class="tc-d-grid">'
+        + '<div><span>입금 완료</span><strong>' + won(so.paidNet) + '</strong></div>'
+        + '<div><span>미입금</span><strong' + (so.unpaidNet > 0 ? ' class="red"' : '') + '>' + won(so.unpaidNet) + '</strong></div>'
+        + '<div><span>공급가액</span><strong>' + won(so.supply) + '</strong></div>'
+        + '<div><span>부가세 예수금</span><strong>' + won(so.vat) + '</strong></div>'
+        + '</div>'
+        + '<p class="tc-d-foot">발행 ' + so.count + '건 · 입금 완료 ' + so.paidCount + '건</p>'
+        + '</div>';
+    }
+    var chart = '<section class="card tchart" aria-label="월별 매출·입금 차트">'
+      + '<div class="tc-head"><div><h2 class="tc-title">월별 매출·입금</h2><p class="tc-sub">실수령 순매출 기준 · 최근 ' + months.length + '개월 · 막대를 누르면 그 달 요약을 보여줘요</p></div>'
+      + '<div class="tc-legend"><span><i class="sw paid"></i>입금 완료</span><span><i class="sw unpaid"></i>미입금</span></div></div>'
+      + '<div class="tc-chart" role="group" aria-label="월별 차트">' + cols + '</div>'
+      + detail
+      + '</section>';
+
+    var checklist = taxChecklistHTML(t);
+    var minis = '<div class="tax-minis">'
+      + taxDetailCardHTML('이번 달 · ' + t.getFullYear() + '년 ' + (t.getMonth() + 1) + '월', m)
+      + taxDetailCardHTML('누적 · 전체 기간', allTot)
+      + '</div>';
+    var actions = '<div class="card tax-actions">'
       + '<p class="hint">실수령 순매출 = 총 매출(공급가액) + 부가세 예수금 − 원천징수 차감. 부가세 예수금은 나중에 신고·납부할 금액이에요.</p>'
-      + '<div class="tax-btns"><button type="button" class="btn" data-act="tax-preview">요약 미리보기</button>' + copyBtn + '</div>'
-      + '</div>'
-      + '</div>'
-      + footHTML();
+      + '<div class="tax-btns"><button type="button" class="btn" data-act="tax-preview">요약 미리보기</button><button type="button" class="btn" data-act="tax-print"><svg class="glyph" aria-hidden="true"><use href="#glyph-printer"></use></svg>인쇄 / PDF 저장</button></div>'
+      + '</div>';
+
+    return head + '<div class="stack">' + sum + chart + checklist + minis + actions + '</div>' + footHTML();
   }
 
   function taxSummaryText() {
     var t = todayD();
     var m = taxTotals(true), a = taxTotals(false);
+    var nd = taxDeadlines(t)[0];
     var lines = [];
     lines.push('[솔로데스크 세금·정산 요약]');
     lines.push('기준일: ' + fmtLong(toStr(t)));
@@ -1615,8 +2214,80 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     lines.push('· 실수령 순매출: ' + won(a.net));
     lines.push('  (입금 완료 ' + won(a.paidNet) + ' · 미수 ' + won(a.unpaidNet) + ')');
     lines.push('');
+    lines.push('■ 예상 세금 준비금: ' + won(a.vat) + ' (부가세 10% 예수금 누적 기준)');
+    lines.push('■ 다음 세금 마감: ' + nd.dl.name + ' · ' + fmtLong(nd.dl.date) + ' (' + (nd.diff === 0 ? '오늘' : 'D-' + nd.diff) + ')');
+    lines.push('');
     lines.push('※ 부가세 예수금은 나중에 신고·납부할 금액이에요. 예시 계산이라 실제 세금 신고·자문과 다를 수 있어요.');
     return lines.join('\n');
+  }
+
+  function taxPrintHTML() {
+    var t = todayD();
+    var m = taxTotals(true), a = taxTotals(false);
+    var months = chartMonths(t);
+    var rows = months.map(function (ym) {
+      var o = taxTotalsYM(ym);
+      return '<tr><td>' + ymLabel(ym) + '</td><td class="r">' + o.count + '건</td><td class="r">' + won(o.supply) + '</td><td class="r">' + won(o.paidNet) + '</td><td class="r">' + won(o.unpaidNet) + '</td><td class="r">' + won(o.net) + '</td></tr>';
+    }).join('');
+    var cats = taxDeadlines(t);
+    var chk = cats.map(function (cat) {
+      var items = cat.items.map(function (it) { return '<li>' + (taxCheck[it.id] ? '☑' : '☐') + ' ' + esc(it.txt) + '</li>'; }).join('');
+      return '<div class="tx"><h3>' + esc(cat.dl.name) + ' <small>' + fmtLong(cat.dl.date) + ' (' + (cat.diff === 0 ? '오늘' : 'D-' + cat.diff) + ')</small></h3><ul>' + items + '</ul></div>';
+    }).join('');
+    function sumTable(label, tot) {
+      return '<tr><th>' + label + ' 매출(공급가액)</th><td class="r">' + won(tot.supply) + '</td></tr>'
+        + '<tr><th>' + label + ' 부가세 예수금</th><td class="r">' + won(tot.vat) + '</td></tr>'
+        + '<tr><th>' + label + ' 원천징수 차감</th><td class="r">' + won(tot.wht) + '</td></tr>'
+        + '<tr><th>' + label + ' 실수령 순매출</th><td class="r b">' + won(tot.net) + '</td></tr>';
+    }
+    var css = ''
+      + '@page{size:A4;margin:16mm}'
+      + '*{box-sizing:border-box}'
+      + 'body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#111;margin:0;font-size:12px;line-height:1.5}'
+      + 'h1{font-size:22px;letter-spacing:.2em;text-align:center;margin:0 0 4px;font-weight:800}'
+      + '.no{text-align:center;color:#555;font-size:11.5px;margin-bottom:16px}'
+      + 'h2{font-size:13px;margin:16px 0 6px}'
+      + 'table{width:100%;border-collapse:collapse;margin-top:6px}'
+      + 'th,td{border:1px solid #bbb;padding:6px 8px;text-align:left;font-size:11.5px}'
+      + 'thead th{background:#f2f3f5;font-size:11px;color:#555}'
+      + '.r{text-align:right;white-space:nowrap}'
+      + '.b{font-weight:800}'
+      + '.kpi{display:flex;gap:10px;margin-bottom:6px}'
+      + '.kpi div{flex:1;border:1px solid #bbb;border-radius:6px;padding:8px 10px}'
+      + '.kpi small{display:block;color:#666;font-size:10.5px}'
+      + '.kpi strong{font-size:14px}'
+      + '.tx{margin-top:8px}.tx h3{font-size:12px;margin:0 0 3px}.tx h3 small{color:#666;font-weight:500}'
+      + '.tx ul{margin:0;padding-left:16px;font-size:11.5px}'
+      + '.note{color:#555;font-size:10.5px;margin-top:12px}';
+    return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>세금·정산 요약</title><style>' + css + '</style></head><body>'
+      + '<h1>세금·정산 요약</h1>'
+      + '<div class="no">기준일 ' + fmtLong(toStr(t)) + ' · 솔로데스크 예시 웹앱</div>'
+      + '<div class="kpi"><div><small>총 매출 (청구 기준 공급가액)</small><strong>' + won(a.supply) + '</strong></div>'
+      + '<div><small>예상 세금 준비금 (부가세 예수금)</small><strong>' + won(a.vat) + '</strong></div>'
+      + '<div><small>다음 세금 마감</small><strong>' + esc(cats[0].dl.name) + ' ' + (cats[0].diff === 0 ? '오늘' : 'D-' + cats[0].diff) + '</strong></div></div>'
+      + '<h2>이번 달 · 누적 정산</h2>'
+      + '<table><tbody>'
+      + sumTable('이번 달', m) + sumTable('누적', a)
+      + '</tbody></table>'
+      + '<h2>월별 매출·입금 (실수령 기준)</h2>'
+      + '<table><thead><tr><th>월</th><th class="r">발행</th><th class="r">공급가액</th><th class="r">입금 완료</th><th class="r">미입금</th><th class="r">실수령</th></tr></thead><tbody>' + rows + '</tbody></table>'
+      + '<h2>다가오는 세무 일정 &amp; 준비 체크리스트</h2>' + chk
+      + '<p class="note">※ 예시 계산이라 실제 세금 신고·자문과 다를 수 있어요.</p>'
+      + '</body></html>';
+  }
+  function printTaxSummary() {
+    var old = document.getElementById('printFrame');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var f = document.createElement('iframe');
+    f.id = 'printFrame';
+    f.setAttribute('title', '세금·정산 요약 인쇄');
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none;';
+    document.body.appendChild(f);
+    var doc = f.contentWindow.document;
+    doc.open(); doc.write(taxPrintHTML()); doc.close();
+    setTimeout(function () {
+      try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {}
+    }, 150);
   }
 
   /* ---------- nav & render ---------- */
@@ -2439,6 +3110,8 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
           saveInvoice(inv);
           if (newClient) inv._newClientId = newClient.id;
           filter = 'all';
+          billQuery = '';
+          billMonth = null;
           view = 'billing';
           store.set(K.view, view);
           closeSheet();
@@ -2535,6 +3208,9 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
           };
           clients[c.id] = c;
           saveClient(c);
+          clientQuery = '';
+          clientFilter = 'all';
+          clientSel = c.id;
           view = 'clients';
           store.set(K.view, view);
           closeSheet();
@@ -2564,48 +3240,13 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
   function openClient(id) {
     var c = clientById(id);
     if (!c) return;
-    var st = clientStats(id);
-    var invList = invoices.filter(function (x) { return x.clientId === id; })
-      .sort(function (a, b) { return String(b.issuedAt || '').localeCompare(String(a.issuedAt || '')); });
-    var t = todayD();
     var tp = clientTypeOf(c);
     var personal = tp === 'personal';
-    var ld = contactDays(c);
-    var lastContactVal = c.lastContact
-      ? c.lastContact + ' · ' + (ld <= 0 ? '오늘' : ld + '일 전') + (isContactNeeded(c) ? ' · 연락 필요' : '')
-      : '연락 기록 없음 · 연락 필요';
-    var body = ''
-      + '<div class="cd-kind">' + typeBadge(tp) + '<span class="cd-kind-txt">' + (personal ? '개인 고객' : '기업 거래처') + '</span></div>'
-      + '<div class="cd-stats">'
-      + '<div><div class="stat-label">총 청구액</div><div class="cd-val">' + won(st.billed) + '</div></div>'
-      + '<div><div class="stat-label">미수금</div><div class="cd-val' + (st.outstanding > 0 ? ' red' : '') + '">' + won(st.outstanding) + '</div></div>'
-      + '<div><div class="stat-label">진행 건수</div><div class="cd-val">' + st.active + '건</div></div>'
-      + '</div>'
-      + '<div class="crow-box">'
-      + crowHTML('마지막 연락', lastContactVal, false)
-      + (personal ? '' : crowHTML('담당자', c.contact, false))
-      + crowHTML('연락처', c.phone, true)
-      + crowHTML('카톡', c.kakao, true)
-      + crowHTML('이메일', c.email, true)
-      + (personal ? '' : crowHTML('사업자번호', c.bizNo, true))
-      + '</div>'
-      + '<div class="cd-list-head"><span class="lbl">청구 내역</span><span class="hint">' + invList.length + '건</span></div>';
-    if (invList.length) {
-      body += '<div class="mini-list">' + invList.map(function (inv) {
-        var cc = calcInvoice(inv); var s = statusOf(inv, t); var tag = dunTagInfo(s);
-        return '<button type="button" class="mini-inv" data-doc="' + esc(inv.id) + '">'
-          + '<span class="mi-main"><strong>' + esc(inv.item) + '</strong><span class="mi-sub">' + esc(inv.no || '') + ' · ' + fmtDot(inv.due) + ' 기한</span></span>'
-          + '<span class="mi-side"><span class="mi-amt">' + won(cc.total) + '</span><span class="tag ' + tag.cls + '"><i class="dot"></i>' + tag.txt + '</span></span>'
-          + '</button>';
-      }).join('') + '</div>';
-    } else {
-      body += '<div class="empty sm">아직 이 고객의 청구 내역이 없어요.</div>';
-    }
     openSheet({
       title: clientLabel(c),
       sub: personal ? (c.phone || c.kakao || c.email || '개인 고객') : (c.bizNo ? '사업자 ' + c.bizNo : '사업자번호 미등록'),
-      body: body,
-      foot: '<button type="button" class="btn" id="cdEvent">일정 추가</button><button type="button" class="btn key" id="cdNewInv">거래명세서 생성</button>',
+      body: clientDetailBody(id, false),
+      foot: '<button type="button" class="btn" id="cdEvent"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>일정 추가</button><button type="button" class="btn key" id="cdNewInv">거래명세서 생성</button>',
       onMount: function (bodyEl, footEl) {
         var evBtn = footEl.querySelector('#cdEvent');
         var invBtn = footEl.querySelector('#cdNewInv');
@@ -2930,14 +3571,15 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
       if (beta.tagName === 'A' && beta.getAttribute('href')) return;
       openBeta(); return;
     }
-    var cp = t.closest('#sheetBody [data-copy]');
+    var cp = t.closest('[data-copy]');
     if (cp) { handleCopyAttr(cp); return; }
-    var db = t.closest('#sheetBody [data-doc]');
+    var db = t.closest('[data-doc]');
     if (db) { var inv = invoiceById(db.getAttribute('data-doc')); if (inv) openInvoiceDoc(inv); return; }
   });
 
   // main view delegation
-  document.getElementById('viewRoot').addEventListener('click', function (e) {
+  var viewRootEl = document.getElementById('viewRoot');
+  viewRootEl.addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!btn) return;
     var act = btn.getAttribute('data-act');
@@ -2951,13 +3593,39 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     if (act === 'new-invoice') { openNew({}); return; }
     if (act === 'sched-range') { schedRange = btn.getAttribute('data-range'); render(); return; }
     if (act === 'filter') { filter = btn.getAttribute('data-f'); render(); return; }
-    if (act === 'contact-filter') { contactOnly = !contactOnly; render(); return; }
-    if (act === 'client-sort') { clientSort = btn.getAttribute('data-sort'); render(); return; }
+    if (act === 'client-quick') {
+      var qk = btn.getAttribute('data-q');
+      clientFilter = qk === 'all' ? 'all' : (clientFilter === qk ? 'all' : qk);
+      render(); return;
+    }
+    if (act === 'client-filter') { clientFilter = btn.getAttribute('data-cf'); render(); return; }
+    if (act === 'client-reset') { clientQuery = ''; clientFilter = 'all'; render(); return; }
+    if (act === 'client-clear-search') { clientQuery = ''; render(); var cs = document.getElementById('clientSearch'); if (cs) { try { cs.focus(); } catch (e) {} } return; }
     if (act === 'contact-today') { markContactToday(btn.getAttribute('data-id')); return; }
+    if (act === 'cd-event') { openNewEvent({ clientId: btn.getAttribute('data-id') }); return; }
+    if (act === 'cd-newinv') { openNew({ clientId: btn.getAttribute('data-id') }); return; }
+    if (act === 'bill-month') {
+      var bmy = btn.getAttribute('data-ym');
+      billMonth = billMonth === bmy ? null : bmy;
+      render(); return;
+    }
+    if (act === 'bill-reset') { billQuery = ''; billMonth = null; filter = 'all'; render(); return; }
+    if (act === 'bill-clear-search') { billQuery = ''; render(); var bs = document.getElementById('billSearch'); if (bs) { try { bs.focus(); } catch (e) {} } return; }
+    if (act === 'tax-month') { taxMonthSel = btn.getAttribute('data-ym'); render(); return; }
+    if (act === 'tax-check') {
+      var ckid = btn.getAttribute('data-id');
+      if (taxCheck[ckid]) delete taxCheck[ckid]; else taxCheck[ckid] = true;
+      saveTaxCheck(); render(); return;
+    }
+    if (act === 'tax-print') { printTaxSummary(); return; }
     if (act === 'reset') { handleReset(); return; }
     if (act === 'tax-copy') { copyTaxSummary(); return; }
     if (act === 'tax-preview') { openTaxPreview(); return; }
-    if (act === 'client-open') { openClient(btn.getAttribute('data-id')); return; }
+    if (act === 'client-open') {
+      var coid = btn.getAttribute('data-id');
+      if (isWideLayout()) { clientSel = coid; render(); } else { openClient(coid); }
+      return;
+    }
     if (act === 'ev-toggle') {
       var tid = btn.getAttribute('data-id');
       if (tid.indexOf('inv:') === 0) {
@@ -2984,9 +3652,33 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     if (act === 'view') { var invV = invoiceById(btn.getAttribute('data-id')); if (invV) openInvoiceDoc(invV); return; }
   });
 
+  // search inputs (only the result area is re-rendered so Korean IME typing is not interrupted)
+  viewRootEl.addEventListener('input', function (e) {
+    var tgt = e.target;
+    if (!tgt || !tgt.id) return;
+    if (tgt.id === 'clientSearch') {
+      clientQuery = tgt.value;
+      var cbtn = tgt.parentNode ? tgt.parentNode.querySelector('.search-clear') : null;
+      if (cbtn) cbtn.hidden = !tgt.value;
+      refreshClientsResults();
+    } else if (tgt.id === 'billSearch') {
+      billQuery = tgt.value;
+      var bbtn = tgt.parentNode ? tgt.parentNode.querySelector('.search-clear') : null;
+      if (bbtn) bbtn.hidden = !tgt.value;
+      refreshBillResults();
+    }
+  });
+  viewRootEl.addEventListener('change', function (e) {
+    var tgt = e.target;
+    if (!tgt || !tgt.id) return;
+    if (tgt.id === 'clientSort') { clientSort = tgt.value; render(); }
+    else if (tgt.id === 'billSort') { billSort = tgt.value; render(); }
+  });
+
   /* ---------- init ---------- */
   seedIfNeeded();
   loadState();
+  loadTaxCheck();
   var savedView = store.get(K.view);
   if (savedView && VIEWS.some(function (v) { return v.key === savedView; })) view = savedView;
   render();
