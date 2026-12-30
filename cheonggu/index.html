@@ -321,6 +321,77 @@ button:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
 .ev.done .ev-title { color: var(--quiet); text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .ev.done .ev-meta { opacity: .75; }
 
+/* monthly calendar */
+.cal-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (min-width: 960px) { .cal-wrap { grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; } }
+.cal-card { padding: 14px 10px 10px; }
+@media (min-width: 760px) { .cal-card { padding: 16px 16px 14px; } }
+@media (min-width: 960px) { .cal-card { padding: 18px 16px 14px; } }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 6px 10px; }
+.cal-title { min-width: 0; }
+.cal-month { font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+@media (min-width: 760px) { .cal-month { font-size: 20px; } }
+.cal-sum { margin-top: 2px; font-size: 12.5px; color: var(--quiet); line-height: 1.35; }
+.cal-nav { flex: none; display: flex; align-items: center; gap: 6px; }
+.cal-navbtn { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--text); display: inline-flex; align-items: center; justify-content: center; }
+.cal-navbtn .glyph { width: 18px; height: 18px; }
+.cal-todaybtn { height: 40px; padding: 0 13px; border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--text); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.cal-navbtn:hover, .cal-todaybtn:hover { background: var(--gray-bg); }
+.cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0 0 7px; border-bottom: 1px solid var(--line); }
+.cal-wd { text-align: center; font-size: 12px; font-weight: 700; color: var(--quiet); }
+.cal-wd.sun, .cal-wd.sat { color: var(--faint); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding-top: 8px; }
+.cal-cell {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0;
+  min-height: 50px; padding: 5px 2px 4px; border: 0; border-radius: 12px;
+  background: transparent; color: var(--text); text-align: center;
+  box-shadow: inset 0 0 0 2px transparent;
+}
+.cal-cell:hover { background: var(--fill); }
+.cal-num { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: var(--r-pill); font-size: 13px; font-weight: 700; line-height: 1; }
+.cal-cell.today .cal-num { background: var(--fill); box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 800; }
+.cal-cell.out .cal-num { color: var(--faint); }
+.cal-cell.out .cal-dots, .cal-cell.out .cal-ev-list { opacity: .45; }
+.cal-cell.sel { background: var(--fill); box-shadow: inset 0 0 0 2px var(--key); }
+.cal-cell.sel .cal-num { background: var(--key); color: var(--on-key); box-shadow: none; }
+.cal-dots { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 8px; }
+.cal-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--quiet); }
+.cal-dot.paid { background: var(--green); }
+.cal-dot.violet { background: var(--violet); }
+.cal-dot.info { background: var(--blue); }
+.cal-dot.waiting { background: var(--amber); }
+.cal-dot.etc { background: var(--quiet); }
+.cal-dot.is-done { opacity: .4; }
+.cal-more { font-size: 10px; font-weight: 700; color: var(--quiet); line-height: 1; }
+.cal-ev-list { display: none; flex-direction: column; gap: 2px; width: 100%; min-width: 0; }
+.cal-ev { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 11.5px; font-weight: 600; line-height: 1.3; color: var(--text); }
+.cal-ev .cal-dot { width: 5px; height: 5px; }
+.cal-ev-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-ev.done .cal-ev-t { color: var(--quiet); text-decoration: line-through; }
+.cal-more-ev { padding-left: 9px; font-size: 10.5px; font-weight: 700; line-height: 1.3; color: var(--quiet); }
+@media (min-width: 760px) {
+  .cal-cell { align-items: stretch; gap: 5px; min-height: 86px; padding: 8px 7px 6px; text-align: left; }
+  .cal-num { align-self: flex-start; }
+  .cal-dots { display: none; }
+  .cal-ev-list { display: flex; }
+}
+
+/* selected day panel */
+.day-panel { padding: 16px 14px 18px; }
+@media (min-width: 760px) { .day-panel { padding: 18px 18px 20px; } }
+@media (min-width: 960px) { .day-panel { position: sticky; top: 24px; } }
+.day-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.day-head > div { min-width: 0; }
+.day-title { font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
+.day-year { display: block; margin-bottom: 2px; font-size: 11.5px; font-weight: 700; color: var(--faint); letter-spacing: 0; }
+.day-title .day-n { margin-left: 2px; font-size: 13px; font-weight: 700; color: var(--quiet); }
+.day-add { flex: none; display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 11px 0 8px; border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--text); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.day-add .glyph { width: 15px; height: 15px; }
+.day-list .card.ev { padding: 12px 12px; background: var(--fill); }
+@media (min-width: 760px) { .day-list .card.ev { padding: 12px 14px; } }
+.day-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 4px 6px; text-align: center; }
+.day-empty p { font-size: 14px; color: var(--quiet); line-height: 1.5; }
+
 /* ============ clients ============ */
 .cc-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; padding: 16px 18px; }
 .cc-sum .stat-val { font-size: 18px; }
@@ -594,6 +665,8 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
 <!-- inline glyph sprite (standalone web) -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="glyph-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+  <symbol id="glyph-chev-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="glyph-chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="glyph-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
   <symbol id="glyph-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></symbol>
   <symbol id="glyph-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></symbol>
@@ -724,7 +797,7 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     invoice: { label: '입금기한' }
   };
   var VIEWS = [
-    { key: 'schedule', label: '스케줄·마감', glyph: 'glyph-calendar', title: '스케줄·마감', sub: '이번 주·이번 달 납기, 미팅, 수업·촬영, 입금 마감을 날짜순으로 모아 봐요' },
+    { key: 'schedule', label: '스케줄·마감', glyph: 'glyph-calendar', title: '스케줄·마감', sub: '한 달 일정을 달력으로 한눈에 보고, 날짜를 누르면 그날 납기·미팅·입금 마감을 모아 보여줘요' },
     { key: 'clients', label: '고객·거래처', glyph: 'glyph-users', title: '고객·거래처', sub: '개인 고객과 기업 거래처의 연락처와 결제·미수 현황을 한눈에 정리해요' },
     { key: 'billing', label: '결제·미수금', glyph: 'glyph-card', title: '결제·미수금', sub: '견적·청구서 발행부터 입금 확인, 카톡 안내·독촉까지' },
     { key: 'tax', label: '세금·정산', glyph: 'glyph-receipt', title: '세금·정산', sub: '부가세 예수금과 3.3% 원천징수 차감 후 실수령 순매출을 자동 계산해요' }
@@ -820,6 +893,8 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
   var view = 'schedule';
   var filter = 'all';
   var schedRange = 'week';
+  var schedMode = 'calendar';
+  var calY = null, calM = null, calSel = null;
   var contactOnly = false;
   var clientSort = 'contact';
   var resetArmed = false;
@@ -905,6 +980,8 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     loadState();
     filter = 'all';
     schedRange = 'week';
+    schedMode = 'calendar';
+    calY = null; calM = null; calSel = null;
     contactOnly = false;
     clientSort = 'contact';
     render();
@@ -1024,6 +1101,131 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     return order.map(function (d) { return { date: d, items: map[d] }; });
   }
 
+  /* ---------- schedule: calendar state & helpers ---------- */
+  function ensureCal() {
+    var t = todayD();
+    if (typeof calY !== 'number' || typeof calM !== 'number' || calM < 0 || calM > 11) { calY = t.getFullYear(); calM = t.getMonth(); }
+    if (!calSel || !/^\d{4}-\d{2}-\d{2}$/.test(String(calSel))) calSel = toStr(t);
+  }
+  function calItemMap() {
+    var map = {};
+    collectItems().forEach(function (it) {
+      if (!map[it.date]) map[it.date] = [];
+      map[it.date].push(it);
+    });
+    Object.keys(map).forEach(function (d) { map[d].sort(compareItems); });
+    return map;
+  }
+  function eventTagInfo(it) {
+    var type = EV_TYPES[it.type] ? it.type : 'etc';
+    if (it.done) return { cls: 'paid', txt: '완료' };
+    if (it.auto) return { cls: 'violet', txt: '입금기한' };
+    if (type === 'meeting') return { cls: 'info', txt: '미팅' };
+    if (type === 'due') return { cls: 'waiting', txt: '납기' };
+    return { cls: 'etc', txt: '기타' };
+  }
+  function calDotsHTML(items) {
+    var out = items.slice(0, 3).map(function (it) {
+      var tg = eventTagInfo(it);
+      return '<i class="cal-dot ' + tg.cls + (it.done ? ' is-done' : '') + '"></i>';
+    }).join('');
+    if (items.length > 3) out += '<span class="cal-more">+' + (items.length - 3) + '</span>';
+    return out;
+  }
+  function calLabelsHTML(items) {
+    var out = items.slice(0, 2).map(function (it) {
+      var tg = eventTagInfo(it);
+      return '<span class="cal-ev' + (it.done ? ' done' : '') + '"><i class="cal-dot ' + tg.cls + (it.done ? ' is-done' : '') + '"></i><span class="cal-ev-t">' + esc(it.title) + '</span></span>';
+    }).join('');
+    if (items.length > 2) out += '<span class="cal-more-ev">+' + (items.length - 2) + '</span>';
+    return out;
+  }
+  function selectCalDate(ds) {
+    if (!ds) return;
+    var d = parseDate(ds);
+    calY = d.getFullYear(); calM = d.getMonth(); calSel = ds;
+    render();
+  }
+  function moveCalMonth(delta) {
+    ensureCal();
+    var d = new Date(calY, calM + delta, 1);
+    calY = d.getFullYear(); calM = d.getMonth();
+    var t = todayD();
+    var ym = calY + '-' + pad2(calM + 1);
+    if (!calSel || String(calSel).slice(0, 7) !== ym) {
+      calSel = (t.getFullYear() === calY && t.getMonth() === calM) ? toStr(t) : toStr(new Date(calY, calM, 1));
+    }
+    render();
+  }
+  function dayPanelHTML(t, map) {
+    ensureCal();
+    var sel = calSel;
+    var d = parseDate(sel);
+    var items = (map[sel] || []).slice();
+    var ymd = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')';
+    var yearNote = d.getFullYear() !== t.getFullYear() ? '<span class="day-year">' + d.getFullYear() + '년</span>' : '';
+    var head = '<div class="day-head"><div>'
+      + '<h2 class="day-title">' + yearNote + ymd + ' 스케줄 <span class="day-n">· ' + items.length + '건</span></h2>'
+      + '</div>';
+    if (items.length) {
+      head += '<button type="button" class="day-add" data-act="new-event" data-date="' + sel + '" aria-label="' + esc(ymd) + ' 일정 추가"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>추가</button>';
+    }
+    head += '</div>';
+    var inner;
+    if (items.length === 0) {
+      inner = '<div class="day-empty"><p>이 날 잡힌 일정이 없어요</p>'
+        + '<button type="button" class="btn key full" data-act="new-event" data-date="' + sel + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>이 날 일정 추가</button></div>';
+    } else {
+      inner = '<div class="list day-list">' + items.map(function (it) { return eventItemHTML(it, t, 'day'); }).join('') + '</div>';
+    }
+    return '<section class="card day-panel" aria-label="선택한 날짜 스케줄" data-sel="' + sel + '">' + head + inner + '</section>';
+  }
+  function calendarHTML(t) {
+    ensureCal();
+    var map = calItemMap();
+    var first = new Date(calY, calM, 1);
+    var daysInMonth = new Date(calY, calM + 1, 0).getDate();
+    var gridStart = addDays(first, -first.getDay());
+    var cellCount = Math.ceil((first.getDay() + daysInMonth) / 7) * 7;
+    var ym = calY + '-' + pad2(calM + 1);
+    var monthTotal = 0, monthUndone = 0;
+    Object.keys(map).forEach(function (d) {
+      if (d.slice(0, 7) !== ym) return;
+      map[d].forEach(function (it) { monthTotal++; if (!it.done) monthUndone++; });
+    });
+    var todayStr = toStr(t);
+    var cells = '';
+    for (var i = 0; i < cellCount; i++) {
+      var d = addDays(gridStart, i);
+      var ds = toStr(d);
+      var out = d.getFullYear() !== calY || d.getMonth() !== calM;
+      var items = map[ds] || [];
+      var cls = 'cal-cell' + (out ? ' out' : '') + (ds === todayStr ? ' today' : '') + (ds === calSel ? ' sel' : '');
+      var aria = (ds === todayStr ? '오늘, ' : '') + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()] + '요일, 일정 ' + items.length + '건';
+      cells += '<button type="button" class="' + cls + '" data-act="cal-day" data-date="' + ds + '" aria-pressed="' + (ds === calSel ? 'true' : 'false') + '" aria-label="' + esc(aria) + '">'
+        + '<span class="cal-num">' + d.getDate() + '</span>'
+        + '<span class="cal-dots" aria-hidden="true">' + calDotsHTML(items) + '</span>'
+        + '<span class="cal-ev-list" aria-hidden="true">' + calLabelsHTML(items) + '</span>'
+        + '</button>';
+    }
+    var week = '<div class="cal-week" aria-hidden="true">' + WD.map(function (w, idx) {
+      return '<span class="cal-wd' + (idx === 0 ? ' sun' : (idx === 6 ? ' sat' : '')) + '">' + w + '</span>';
+    }).join('') + '</div>';
+    var sumTxt = (calM + 1) + '월 일정 ' + monthTotal + '건' + (monthTotal ? ' · 미완료 ' + monthUndone + '건' : '');
+    var calCard = '<section class="card cal-card" aria-label="월간 달력">'
+      + '<div class="cal-head">'
+      + '<div class="cal-title"><h2 class="cal-month">' + calY + '년 ' + (calM + 1) + '월</h2><p class="cal-sum" data-cal-sum>' + sumTxt + '</p></div>'
+      + '<div class="cal-nav">'
+      + '<button type="button" class="cal-navbtn" data-act="cal-prev" aria-label="이전 달"><svg class="glyph" aria-hidden="true"><use href="#glyph-chev-l"></use></svg></button>'
+      + '<button type="button" class="cal-todaybtn" data-act="cal-today">오늘</button>'
+      + '<button type="button" class="cal-navbtn" data-act="cal-next" aria-label="다음 달"><svg class="glyph" aria-hidden="true"><use href="#glyph-chev-r"></use></svg></button>'
+      + '</div></div>'
+      + week
+      + '<div class="cal-grid" role="group" aria-label="' + calY + '년 ' + (calM + 1) + '월 날짜">' + cells + '</div>'
+      + '</section>';
+    return '<div class="cal-wrap">' + calCard + dayPanelHTML(t, map) + '</div>';
+  }
+
   /* ---------- shared view pieces ---------- */
   function pageHead(v, actionHTML) {
     return '<header class="page-head"><div><h1>' + v.title + '</h1><p>' + v.sub + '</p></div>' + (actionHTML || '') + '</header>';
@@ -1040,14 +1242,9 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
 
   /* ---------- schedule view ---------- */
   function eventItemHTML(it, t, section) {
-    var type = EV_TYPES[it.type] ? it.type : 'etc';
+    var tg = eventTagInfo(it);
+    var tagCls = tg.cls, tagTxt = tg.txt;
     var done = !!it.done;
-    var tagCls, tagTxt;
-    if (done) { tagCls = 'paid'; tagTxt = '완료'; }
-    else if (it.auto) { tagCls = 'violet'; tagTxt = '입금기한'; }
-    else if (type === 'meeting') { tagCls = 'info'; tagTxt = '미팅'; }
-    else if (type === 'due') { tagCls = 'waiting'; tagTxt = '납기'; }
-    else { tagCls = 'etc'; tagTxt = '기타'; }
     var meta = [];
     if (it.clientName) meta.push(esc(it.clientName));
     if (it.auto) {
@@ -1056,10 +1253,13 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
       meta.push(won(it.total));
       if (it.inv && !it.inv.paidAt && it.inv.settledAt) meta.push('정산 완료 · 입금 대기');
     }
-    var rel;
+    var rel, late = false;
     if (done) rel = '완료';
-    else if (section === 'overdue') rel = 'D+' + diffDays(t, parseDate(it.date));
-    else rel = relLabel(it.date, t);
+    else if (section === 'overdue') { rel = 'D+' + diffDays(t, parseDate(it.date)); late = true; }
+    else if (section === 'day') {
+      var dd = diffDays(t, parseDate(it.date));
+      if (dd > 0) { rel = 'D+' + dd; late = true; } else rel = relLabel(it.date, t);
+    } else rel = relLabel(it.date, t);
     var chkLabel = (done ? '완료 취소' : '완료 처리') + ': ' + it.title + (it.auto ? ' (입금 확인)' : '');
     return '<article class="card ev' + (done ? ' done' : '') + '" data-id="' + esc(it.id) + '">'
       + '<button type="button" class="ev-check" role="checkbox" aria-checked="' + (done ? 'true' : 'false') + '" aria-label="' + esc(chkLabel) + '" data-act="ev-toggle" data-id="' + esc(it.id) + '">'
@@ -1068,12 +1268,13 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
       + '<span class="ev-titlerow"><span class="ev-title">' + esc(it.title) + '</span><span class="tag ' + tagCls + '">' + tagTxt + '</span></span>'
       + (meta.length ? '<span class="ev-meta">' + meta.join(' · ') + '</span>' : '')
       + '</button>'
-      + '<span class="ev-rel' + (section === 'overdue' && !done ? ' late' : '') + '">' + rel + '</span>'
+      + '<span class="ev-rel' + (late ? ' late' : '') + '">' + rel + '</span>'
       + '</article>';
   }
 
   function scheduleViewHTML() {
     var t = todayD();
+    ensureCal();
     var counts = schedCounts(t);
     var head = pageHead(viewDef('schedule'), plusBtn('new-event', '일정 추가')) + '<p class="one-liner">카톡·엑셀 왔다 갔다 없이 한 화면에서 끝</p>';
     var stats = '<section class="card sched-stats" aria-label="일정 요약">'
@@ -1081,6 +1282,18 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
       + '<div><div class="stat-label">이번 달 남음</div><div class="stat-val">' + counts.month + '<span class="unit">건</span></div></div>'
       + '<div><div class="stat-label">기한 지남</div><div class="stat-val' + (counts.overdue > 0 ? ' late' : '') + '">' + counts.overdue + '<span class="unit">건</span></div></div>'
       + '</section>';
+    var modes = [
+      { key: 'calendar', label: '달력' },
+      { key: 'list', label: '주간·목록' }
+    ];
+    var modeTabs = '<div class="tabs sched-mode" role="tablist" aria-label="스케줄 보기 방식">' + modes.map(function (m) {
+      return '<button type="button" class="tab" role="tab" aria-selected="' + (schedMode === m.key ? 'true' : 'false') + '" data-act="sched-mode" data-mode="' + m.key + '">' + m.label + '</button>';
+    }).join('') + '</div>';
+    var html = head + stats + modeTabs;
+    if (schedMode === 'calendar') {
+      return html + calendarHTML(t) + footHTML();
+    }
+
     var ranges = [
       { key: 'week', label: '이번 주', n: counts.week },
       { key: 'month', label: '이번 달', n: counts.month },
@@ -1102,7 +1315,7 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     overdue.sort(compareItems);
     timeline.sort(compareItems);
 
-    var html = head + stats + tabs;
+    html += tabs;
     if (overdue.length) {
       html += '<section class="tl-sec"><h2 class="sec-h late">기한 지남 <span class="sec-n">' + overdue.length + '</span></h2>'
         + '<div class="list">' + overdue.map(function (it) { return eventItemHTML(it, t, 'overdue'); }).join('') + '</div></section>';
@@ -2432,7 +2645,8 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
   /* schedule: add / detail / toggle */
   function openNewEvent(opts) {
     opts = opts || {};
-    var defDate = toStr(todayD());
+    var todayStr = toStr(todayD());
+    var defDate = opts.date && /^\d{4}-\d{2}-\d{2}$/.test(String(opts.date)) ? String(opts.date) : todayStr;
     var cIds = Object.keys(clients).sort(function (a, b) { return String(clients[a].name).localeCompare(String(clients[b].name), 'ko'); });
     var pre = opts.clientId && clients[opts.clientId] ? opts.clientId : '';
     var options = '<option value="">선택 안 함</option>' + cIds.map(function (id) {
@@ -2448,7 +2662,7 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
       + '<input class="input" id="fEvClientCustom" type="text" autocomplete="off" maxlength="30" placeholder="고객명 직접 입력" hidden style="margin-top:6px"></div>'
       + '<div class="field"><label class="lbl" for="fEvTitle">제목 <span class="req">필수</span></label><input class="input" id="fEvTitle" type="text" autocomplete="off" maxlength="40" placeholder="예: 로고 시안 초안 납기"></div>'
       + '<div class="field"><label class="lbl" for="fEvDate">날짜</label><input class="input" id="fEvDate" type="date" value="' + defDate + '">'
-      + '<div class="quick" role="group" aria-label="날짜 빠른 선택"><button type="button" class="chip on" data-evquick="0">오늘</button><button type="button" class="chip" data-evquick="1">내일</button><button type="button" class="chip" data-evquick="7">7일 후</button></div></div>'
+      + '<div class="quick" role="group" aria-label="날짜 빠른 선택"><button type="button" class="chip' + (defDate === todayStr ? ' on' : '') + '" data-evquick="0">오늘</button><button type="button" class="chip" data-evquick="1">내일</button><button type="button" class="chip" data-evquick="7">7일 후</button></div></div>'
       + '<div class="field"><span class="lbl" id="evTypeLbl">유형</span><div class="seg" role="group" aria-labelledby="evTypeLbl">'
       + types.map(function (x, i) {
           return '<button type="button" class="seg-btn' + (i === 0 ? ' on' : '') + '" data-evtype="' + x.key + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' + x.label + '</button>';
@@ -2457,7 +2671,7 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     var evType = 'due';
     openSheet({
       title: '일정 추가',
-      sub: '납기·미팅·수업·촬영 일정을 스케줄에 기록하면 타임라인에 날짜순으로 표시돼요.',
+      sub: '납기·미팅·수업·촬영 일정을 기록하면 달력과 타임라인에 바로 표시돼요.',
       body: body,
       stack: true,
       foot: '<p class="form-err" id="formErr" hidden></p><button type="button" class="btn key full" id="btnAddEvent">일정 추가하기</button>',
@@ -2526,6 +2740,8 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
           };
           events.push(ev);
           saveEvent(ev);
+          var pd = parseDate(date);
+          calY = pd.getFullYear(); calM = pd.getMonth(); calSel = date;
           view = 'schedule';
           store.set(K.view, view);
           var t = todayD();
@@ -2725,7 +2941,12 @@ input[type="date"].input { display: block; color-scheme: light dark; line-height
     var btn = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!btn) return;
     var act = btn.getAttribute('data-act');
-    if (act === 'new-event') { openNewEvent({}); return; }
+    if (act === 'sched-mode') { schedMode = btn.getAttribute('data-mode') === 'list' ? 'list' : 'calendar'; render(); return; }
+    if (act === 'cal-prev') { moveCalMonth(-1); return; }
+    if (act === 'cal-next') { moveCalMonth(1); return; }
+    if (act === 'cal-today') { var tc = todayD(); calY = tc.getFullYear(); calM = tc.getMonth(); calSel = toStr(tc); render(); return; }
+    if (act === 'cal-day') { selectCalDate(btn.getAttribute('data-date')); return; }
+    if (act === 'new-event') { openNewEvent({ date: btn.getAttribute('data-date') || '' }); return; }
     if (act === 'new-client') { openNewClient(); return; }
     if (act === 'new-invoice') { openNew({}); return; }
     if (act === 'sched-range') { schedRange = btn.getAttribute('data-range'); render(); return; }
